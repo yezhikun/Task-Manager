@@ -1,0 +1,10 @@
+node_modules
+data
+.git
+.gitignore
+*.log
+*.tar
+*.tar.gz
+version-bump.js
+docker-compose.yml
+android

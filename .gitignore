@@ -1,0 +1,23 @@
+# 依赖
+node_modules/
+
+# 运行时数据（含个人任务与 API Key）
+data/
+
+# 构建产物
+*.tar
+*.tar.gz
+*.apk
+*.idsig
+
+# 临时文件
+.screenshots/
+*.log
+.env
+
+# 签名证书与密码（本地保留，绝不入库）
+android/release.keystore
+android/keystore.properties
+
+# 本机部署笔记（含内网路径）
+iStoreOS部署命令.txt

@@ -1,0 +1,18 @@
+version: '3.8'
+
+services:
+  task-management-system:
+    image: task-manager:1.0
+    build: .
+    container_name: task-management-system
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+      - TZ=Asia/Shanghai
+    dns:
+      - 8.8.8.8
+      - 114.114.114.114

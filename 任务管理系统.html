@@ -1,0 +1,3976 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>任务管理系统</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.0/dist/tesseract.min.js"></script>
+    <style>
+        /* 主题变量定义 */
+        :root {
+            /* 亮色主题 */
+            --bg-primary: #f5f7fa;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #f8f9fa;
+            --text-primary: #2c3e50;
+            --text-secondary: #7f8c8d;
+            --text-tertiary: #666666;
+            --border-color: #e0e6ed;
+            --accent-color: #3498db;
+            --accent-hover: #2980b9;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+            --neutral-color: #95a5a6;
+            --neutral-hover: #7f8c8d;
+            --shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        /* 暗色主题 */
+        [data-theme="dark"] {
+            --bg-primary: #121212;
+            --bg-secondary: #1e1e1e;
+            --bg-tertiary: #2a2a2a;
+            --text-primary: #ffffff;
+            --text-secondary: #b0b0b0;
+            --text-tertiary: #808080;
+            --border-color: #333333;
+            --accent-color: #3498db;
+            --accent-hover: #2980b9;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+            --neutral-color: #666666;
+            --neutral-hover: #808080;
+            --shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 15px;
+        }
+        
+        header {
+            margin-bottom: 15px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .header-content {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .header-buttons {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        /* 主题切换样式 */
+        .theme-switcher {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .btn.btn-theme {
+            padding: 8px;
+            font-size: 0.9rem;
+            color: var(--accent-color);
+            background-color: rgba(52, 152, 219, 0.12);
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-sizing: border-box;
+        }
+        
+        .btn.btn-theme:hover {
+            background-color: rgba(52, 152, 219, 0.2);
+        }
+        
+        .btn-theme i {
+            font-size: 1rem;
+        }
+        
+        .header-left {
+            flex: 1;
+        }
+        
+        .header-left h1 {
+            color: var(--text-primary);
+            margin-bottom: 3px;
+            font-size: 1.6rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .header-logo {
+            width: 28px;
+            height: 28px;
+            object-fit: contain;
+        }
+        
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            margin: 0;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 8px;
+            width: 37px;
+            height: 37px;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: 600;
+            transition: all 0.3s;
+            text-align: center;
+        }
+        
+        .btn:hover {
+            background-color: var(--accent-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-add {
+            font-size: 0.9rem;
+            padding: 8px;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent-color);
+            background-color: rgba(52, 152, 219, 0.12);
+            border: 1px solid var(--border-color);
+        }
+        
+        .btn-add:hover {
+            background-color: rgba(52, 152, 219, 0.2);
+        }
+        
+        .btn-add i {
+            margin-right: 0;
+            font-size: 1rem;
+        }
+        
+        .btn-ai {
+            font-size: 0.9rem;
+            padding: 8px;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #a855f7;
+            background-color: rgba(168, 85, 247, 0.12);
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            transition: all 0.2s ease;
+            position: relative;
+        }
+        
+        .btn-ai:hover {
+            background-color: rgba(168, 85, 247, 0.22);
+            transform: scale(1.05);
+            box-shadow: 0 0 12px rgba(168, 85, 247, 0.3);
+        }
+        
+        .btn-ai::after {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border-radius: 8px;
+            border: 2px solid transparent;
+            background: linear-gradient(135deg, #a855f7, #ec4899, #3b82f6) border-box;
+            -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+                    mask-composite: exclude;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .btn-ai:hover::after { opacity: 1; }
+        
+        .filter-button-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .btn-filter {
+            padding: 8px;
+            font-size: 0.9rem;
+            color: var(--accent-color);
+            background-color: rgba(52, 152, 219, 0.12);
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border-color);
+        }
+        
+        .btn-filter:hover {
+            background-color: rgba(52, 152, 219, 0.2);
+        }
+        
+        .btn-edit {
+            background-color: rgba(39, 174, 96, 0.12);
+            color: var(--success-color);
+            border: 1px solid rgba(39, 174, 96, 0.35);
+            margin-right: 6px;
+            padding: 6px;
+            font-size: 12px;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .btn-edit:hover {
+            background-color: rgba(39, 174, 96, 0.22);
+            opacity: 1;
+        }
+        
+        .btn-delete {
+            background-color: rgba(231, 76, 60, 0.12);
+            color: var(--danger-color);
+            border: 1px solid rgba(231, 76, 60, 0.35);
+            padding: 6px;
+            font-size: 12px;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .btn-delete:hover {
+            background-color: rgba(231, 76, 60, 0.22);
+            opacity: 1;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            background-color: var(--bg-secondary);
+            border-radius: 10px;
+            padding: 12px 10px;
+            box-shadow: var(--shadow);
+            gap: 8px;
+            margin-top: 8px;
+        }
+        
+        .stat-box {
+            text-align: center;
+            flex: 1;
+            padding: 6px;
+            border-radius: 6px;
+            background-color: var(--bg-tertiary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 2px solid transparent;
+        }
+        
+        .stat-box:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        
+        .stat-box.active {
+            border-color: currentColor;
+            box-shadow: 0 0 0 2px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.15);
+            transform: translateY(-2px);
+        }
+        
+        .stat-box.stat-total.active { border-color: var(--primary-color, #4a90d9); }
+        .stat-box.status-not-started.active { border-color: var(--not-started-color, #999); }
+        .stat-box.status-in-progress.active { border-color: var(--in-progress-color, #e8a93c); }
+        .stat-box.status-completed.active { border-color: var(--completed-color, #3a9d5c); }
+        
+        .stat-value {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 2px;
+            color: var(--text-primary);
+        }
+        
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        
+        
+        
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 20px;
+            align-items: center;
+            background-color: var(--bg-secondary);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+        }
+        
+        .filter-group {
+            flex: 1;
+            min-width: 150px;
+        }
+        
+        .filter-group label {
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: block;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+        }
+        
+        .required {
+            color: var(--danger-color);
+        }
+        
+        input, select, textarea {
+            width: 200px;
+            padding: 10px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+        
+        /* 任务表单中的输入字段保持原有宽度 */
+        #task-form input, #task-form select, #task-form textarea {
+            width: 100%;
+        }
+        
+        /* 文本域初始保持最小高度，输入时随内容自动增高 */
+        #main-content, #remark {
+            min-height: 60px;
+            max-height: 200px;
+            overflow-y: auto;
+            resize: none;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--accent-color);
+            outline: none;
+        }
+        
+        /* 长条列表样式 */
+        .tasks-list-container {
+            background-color: var(--bg-secondary);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+        
+        .tasks-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .tasks-table thead {
+            background-color: var(--bg-tertiary);
+            border-bottom: 2px solid var(--border-color);
+        }
+        
+        .tasks-table th {
+            padding: 14px 12px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--text-primary);
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+            font-size: 0.95rem;
+        }
+        
+        .tasks-table th:hover {
+            background-color: var(--bg-tertiary);
+            opacity: 0.9;
+        }
+        
+        .tasks-table th i {
+            margin-right: 8px;
+            color: var(--accent-color);
+            font-size: 1rem;
+        }
+        
+        .tasks-table th.sortable {
+            padding-right: 28px;
+        }
+        
+        .tasks-table th.sortable:after {
+            content: "↕";
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+            font-size: 12px;
+        }
+        
+        .tasks-table th.sort-asc:after {
+            content: "↑";
+            color: var(--accent-color);
+        }
+        
+        .tasks-table th.sort-desc:after {
+            content: "↓";
+            color: var(--accent-color);
+        }
+        
+        .tasks-table tbody tr {
+            border-bottom: 1px solid var(--border-color);
+            transition: all 0.2s;
+        }
+        
+        .tasks-table tbody tr:hover {
+            background-color: var(--bg-tertiary);
+            transform: translateY(-1px);
+        }
+        
+        .tasks-table td {
+            padding: 14px 12px;
+            vertical-align: middle;
+            font-size: 0.95rem;
+            color: var(--text-primary);
+        }
+        
+        /* 完成情况列居中并调整宽度 */
+        .tasks-table th:nth-child(3),
+        .tasks-table td:nth-child(3) {
+            text-align: center;
+            width: 100px;
+            min-width: 100px;
+            max-width: 100px;
+        }
+        
+        /* 调整其他列宽度 */
+        /* 项目名称列 */
+        .tasks-table th:nth-child(1),
+        .tasks-table td:nth-child(1) {
+            width: 220px;
+            min-width: 300px;
+            max-width: 400px;
+        }
+        
+        /* 主要工作内容列 */
+        .tasks-table th:nth-child(2),
+        .tasks-table td:nth-child(2) {
+            flex: 1;
+            min-width: 500px;
+        }
+        
+        /* 开始时间列 */
+        .tasks-table th:nth-child(4),
+        .tasks-table td:nth-child(4) {
+            width: 120px;
+            min-width: 120px;
+            max-width: 120px;
+        }
+        
+        /* 负责人列 */
+        .tasks-table th:nth-child(5),
+        .tasks-table td:nth-child(5) {
+            width: 80px;
+            min-width: 80px;
+            max-width: 120px;
+        }
+        
+        /* 操作列 */
+        .tasks-table th:nth-child(6),
+        .tasks-table td:nth-child(6) {
+            width: 100px;
+            min-width: 100px;
+            max-width: 100px;
+            text-align: center;
+        }
+        
+        .status-icon {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .status-icon:hover {
+            transform: scale(1.1);
+        }
+        
+        .status-cell {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        /* 状态文字仅移动端显示 */
+        .status-text {
+            display: none;
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+        }
+        
+        .status-not-started {
+            background-color: #95a5a6;
+        }
+        
+        .status-in-progress {
+            background-color: #f39c12;
+        }
+        
+        .status-completed {
+            background-color: #27ae60;
+        }
+        
+        /* 移除统计数据的背景颜色 */
+        .stat-box.stat-total,
+        .stat-box.status-not-started,
+        .stat-box.status-in-progress,
+        .stat-box.status-completed {
+            background-color: transparent;
+        }
+        
+        .project-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 3px;
+            font-size: 0.95rem;
+        }
+        
+        .remark-text {
+            font-size: 0.85rem !important;
+            margin-top: 3px !important;
+            color: var(--text-secondary);
+        }
+        
+        .main-content-preview {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            max-width: 900px;
+        }
+        
+        /* 主要工作内容中的单条任务（复选框 + 文本） */
+        .task-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 6px;
+            padding: 1px 0;
+            line-height: 1.45;
+            cursor: pointer;
+        }
+        
+        .task-item-checkbox {
+            width: 14px;
+            height: 14px;
+            min-width: 14px;
+            margin: 2px 0 0;
+            padding: 0;
+            border: none;
+            flex-shrink: 0;
+            accent-color: var(--success-color);
+            cursor: pointer;
+        }
+        
+        .task-item-text {
+            font-weight: 400;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        
+        .task-item.completed .task-item-text {
+            color: var(--text-tertiary);
+            text-decoration: line-through;
+        }
+        
+        .date-display {
+            white-space: nowrap;
+        }
+        
+        .date-display .date {
+            font-weight: 400;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+        }
+        
+        .date-display .days-ago {
+            display: block;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+        
+        .countdown {
+            font-size: 0.8rem;
+            margin-top: 3px;
+            color: var(--text-secondary);
+        }
+        
+        .person-info {
+            white-space: nowrap;
+        }
+        
+        .task-actions {
+            display: flex;
+            gap: 6px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+            background-color: var(--bg-secondary);
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+        }
+        
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: var(--bg-tertiary);
+        }
+        
+        .empty-state h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: var(--text-primary);
+        }
+        
+        /* 弹窗样式 */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+        
+        .modal {
+            background-color: var(--bg-secondary);
+            border-radius: 10px;
+            width: 100%;
+            max-width: 700px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            animation: modalFadeIn 0.3s ease-out;
+        }
+        
+        @keyframes modalFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .modal-header h2 {
+            color: var(--text-primary);
+            font-size: 1.5rem;
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        
+        .modal-close:hover {
+            color: var(--danger-color);
+        }
+        
+        .modal-body {
+            padding: 15px;
+        }
+        
+        /* ─── AI 导入弹窗 ─── */
+        .ai-modal { max-width: 720px; }
+        .ai-modal .modal-header h3 { font-size: 17px; }
+        .ai-modal-body { padding: 0; }
+        .ai-step { padding: 15px; }
+        .hidden { display: none !important; }
+
+        /* AI 错误提示条 */
+        .ai-error-bar {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 12px 16px;
+            margin: 12px 15px 0;
+            border-radius: 10px;
+            background-color: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+            font-size: 0.88rem;
+            line-height: 1.5;
+            animation: aiErrorIn 0.2s ease-out;
+        }
+        .ai-error-bar .ai-error-icon { margin-top: 2px; flex-shrink: 0; font-size: 1rem; }
+        .ai-error-bar .ai-error-text { flex: 1; }
+        .ai-error-bar .ai-error-close {
+            flex-shrink: 0;
+            background: none; border: none; cursor: pointer;
+            color: #991b1b; opacity: 0.5; font-size: 0.9rem; line-height: 1;
+            padding: 2px;
+        }
+        .ai-error-bar .ai-error-close:hover { opacity: 1; }
+        .ai-error-bar.hidden { display: none !important; }
+        @keyframes aiErrorIn {
+            from { opacity: 0; transform: translateY(-6px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        
+        #ai-input-text {
+            width: 100%;
+            min-height: 200px;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            line-height: 1.6;
+            font-family: inherit;
+            resize: vertical;
+            transition: border-color 0.2s;
+            box-sizing: border-box;
+        }
+        #ai-input-text:focus { outline: none; border-color: #a855f7; box-shadow: 0 0 0 2px rgba(168,85,247,0.15); }
+        
+        .ai-input-hint { margin-top: 8px; font-size: 0.78rem; color: var(--text-secondary); }
+        .ai-input-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
+        .ai-input-footer .btn,
+        .ai-preview-footer .btn {
+            padding: 8px 16px;
+            width: auto;
+            min-width: 80px;
+            font-size: 14px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        
+        /* Spinner */
+        .ai-loading { display: flex; justify-content: center; align-items: center; min-height: 220px; }
+        .ai-spinner { text-align: center; }
+        .spinner-ring {
+            width: 48px; height: 48px; margin: 0 auto 14px;
+            border: 3px solid rgba(168,85,247,0.15);
+            border-top-color: #a855f7; border-radius: 50%;
+            animation: aiSpin 0.9s linear infinite;
+        }
+        @keyframes aiSpin { to { transform: rotate(360deg); } }
+        .spinner-text { color: var(--text-secondary); font-size: 0.88rem; }
+
+        /* Tab 切换 */
+        .ai-tab-bar {
+            display: flex; gap: 4px; padding: 4px;
+            background: var(--bg-tertiary); border-radius: 8px; margin-bottom: 14px;
+        }
+        .ai-tab {
+            flex: 1; padding: 8px 10px; font-size: 0.85rem; font-weight: 500;
+            border: none; background: transparent; color: var(--text-secondary);
+            border-radius: 6px; cursor: pointer; transition: all 0.2s;
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+        }
+        .ai-tab:hover { color: var(--text-primary); }
+        .ai-tab.active {
+            background: #fff; color: #7c3aed;
+            box-shadow: 0 1px 4px rgba(124,58,237,0.15);
+            font-weight: 600;
+        }
+        .ai-tab-panel { animation: aiFade 0.2s ease; width: 100%; }
+        @keyframes aiFade { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+        /* 图片上传区 */
+        .ai-image-drop {
+            border: 2px dashed var(--border-color);
+            border-radius: 10px;
+            background: var(--bg-tertiary);
+            transition: border-color 0.2s, background 0.2s;
+            overflow: hidden;
+            min-height: 260px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .ai-image-drop.drag-over { border-color: #a855f7; background: rgba(168,85,247,0.06); }
+        .ai-image-empty {
+            padding: 28px 24px; color: var(--text-secondary);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            min-height: 260px; box-sizing: border-box;
+            width: 100%;
+        }
+        .ai-image-empty > i { font-size: 1.8rem; color: #a855f7; margin-bottom: 16px; }
+        .ai-image-empty-text { text-align: center; margin-bottom: 20px; }
+        .ai-image-empty-title { font-size: 0.95rem; color: var(--text-primary); font-weight: 500; margin-bottom: 6px; }
+        .ai-image-empty-sub { font-size: 0.78rem; opacity: 0.75; }
+        .ai-image-btn-row {
+            display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;
+            width: 100%;
+        }
+        .ai-image-btn-row .btn {
+            /* 覆盖全局 .btn 的固定 37x37 尺寸 */
+            width: auto; height: auto;
+            padding: 10px 22px; font-size: 0.88rem; border-radius: 9px;
+            display: inline-flex; align-items: center; gap: 7px; font-weight: 500;
+            border: none; cursor: pointer; transition: all 0.2s;
+            min-height: 38px; min-width: 0;
+            white-space: nowrap;
+        }
+        .btn-ai-camera, .btn-ai-gallery { background: linear-gradient(135deg, #a855f7, #7c3aed); color: #fff; }
+        .btn-ai-camera:hover, .btn-ai-gallery:hover { transform: translateY(-1px); box-shadow: 0 3px 10px rgba(168,85,247,0.3); }
+
+        /* 图片预览 */
+        .ai-image-preview {
+            position: relative; padding: 10px; background: #000; border-radius: 10px;
+            display: flex; flex-direction: column; align-items: center;
+        }
+        .ai-image-preview img {
+            max-width: 100%; max-height: 320px; object-fit: contain;
+            border-radius: 6px; display: block;
+        }
+        .ai-image-remove {
+            position: absolute; top: 6px; right: 6px;
+            width: 28px; height: 28px; border-radius: 50%;
+            background: rgba(0,0,0,0.55); color: #fff; border: none;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            transition: background 0.2s; z-index: 2;
+        }
+        .ai-image-remove:hover { background: #e11d48; }
+        .ai-image-meta {
+            margin-top: 6px; font-size: 0.72rem; color: rgba(255,255,255,0.75);
+            font-family: monospace;
+        }
+
+        /* 补充文字 */
+        .ai-image-extra-wrap { margin-top: 12px; }
+        #ai-image-extra {
+            width: 100%; min-height: 56px; padding: 10px 12px;
+            border: 1px solid var(--border-color); border-radius: 8px;
+            background: var(--bg-tertiary); color: var(--text-primary);
+            font-size: 0.85rem; line-height: 1.5; font-family: inherit;
+            resize: vertical; box-sizing: border-box; transition: border-color 0.2s;
+        }
+        #ai-image-extra:focus { outline: none; border-color: #a855f7; box-shadow: 0 0 0 2px rgba(168,85,247,0.15); }
+
+        /* 预览 */
+        .ai-preview-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        /* 预览头部的「返回重输」按钮：覆盖默认图标按钮的固定宽高，避免文字溢出 */
+        .ai-preview-header .btn {
+            width: auto;
+            height: auto;
+            min-width: 80px;
+            padding: 8px 14px;
+            font-size: 13px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            flex-shrink: 0;
+            white-space: nowrap;
+        }
+        .ai-preview-title { font-weight: 600; font-size: 0.95rem; }
+        .ai-count-badge {
+            display: inline-block; min-width: 22px; height: 22px; padding: 0 6px;
+            line-height: 22px; text-align: center; font-size: 0.75rem;
+            background: #a855f7; color: #fff; border-radius: 11px; margin-left: 6px;
+        }
+        .ai-preview-list { max-height: 400px; overflow-y: auto; }
+        .ai-preview-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
+        .btn-primary { background: linear-gradient(135deg, #a855f7, #7c3aed); color: #fff; border: none; }
+        .btn-primary:hover { filter: brightness(1.08); }
+        
+        /* 单条预览卡片 */
+        .ai-preview-item {
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            margin-bottom: 10px;
+            background: var(--bg-tertiary);
+            transition: all 0.2s;
+        }
+        .ai-preview-item.selected { border-color: #a855f7; box-shadow: 0 0 0 2px rgba(168,85,247,0.15); }
+        .ai-preview-item-header {
+            display: flex; align-items: center; gap: 8px;
+            padding: 10px 12px; cursor: pointer;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .ai-preview-item-header:hover { background: rgba(168,85,247,0.05); }
+        .ai-preview-check {
+            width: 18px; height: 18px; border-radius: 4px; flex-shrink: 0;
+            border: 2px solid var(--border-color); display: flex; align-items: center; justify-content: center;
+            transition: all 0.15s; cursor: pointer;
+        }
+        .ai-preview-item.selected .ai-preview-check {
+            background: #a855f7; border-color: #a855f7;
+        }
+        .ai-preview-item.selected .ai-preview-check::after {
+            content: '\f00c'; font-family: 'Font Awesome 6 Free'; font-weight: 900;
+            color: #fff; font-size: 0.6rem;
+        }
+        .ai-preview-index { font-size: 0.72rem; color: var(--text-secondary); min-width: 22px; }
+        .ai-preview-name { font-weight: 600; font-size: 0.88rem; flex: 1; color: var(--text-primary); }
+        .ai-preview-item-body { padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+        .ai-field-row { display: flex; align-items: flex-start; gap: 8px; }
+        .ai-field-label { flex-shrink: 0; width: 50px; font-size: 0.75rem; color: var(--text-secondary); padding-top: 4px; }
+        .ai-field-input {
+            flex: 1; padding: 5px 8px; font-size: 0.82rem;
+            border: 1px solid var(--border-color); border-radius: 5px;
+            background: var(--bg-secondary); color: var(--text-primary);
+            font-family: inherit; transition: border-color 0.15s;
+        }
+        .ai-field-input:focus { outline: none; border-color: #a855f7; }
+        .ai-field-input[readonly] { background: transparent; border-color: transparent; cursor: default; color: var(--text-primary); }
+        textarea.ai-field-input { resize: vertical; min-height: 36px; line-height: 1.5; }
+        .ai-empty-tip { text-align: center; color: var(--text-secondary); padding: 20px; font-size: 0.85rem; }
+        .ai-error-tip { color: #dc2626; background: #fef2f2; border: 1px solid #fecaca; padding: 10px 12px; border-radius: 6px; margin-bottom: 10px; font-size: 0.85rem; }
+        
+        /* ─── 华为设置风格：分组卡片 + 左侧彩色图标 + 右侧值 ─── */
+        .settings-group-card {
+            background-color: var(--bg-secondary);
+            border-radius: 14px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .settings-row-huawei {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            position: relative;
+        }
+
+        /* 分隔线：从图标槽右边开始，不在最左边 */
+        .settings-row-huawei + .settings-row-huawei::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 48px;
+            right: 0;
+            height: 1px;
+            background-color: var(--border-color);
+        }
+
+        /* 左侧彩色图标槽（华为设置风格：30×30 圆角小方块） */
+        .hw-icon {
+            width: 30px; height: 30px; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 8px;
+            color: #fff; font-size: 0.8rem;
+        }
+        .hw-logo-icon {
+            width: 30px; height: 30px;
+            object-fit: contain;
+            flex-shrink: 0;
+            border-radius: 8px;
+        }
+        .hw-purple { background: linear-gradient(135deg, #a855f7, #7c3aed); }
+        .hw-blue   { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+        .hw-green  { background: linear-gradient(135deg, #22c55e, #16a34a); }
+        .hw-amber  { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        .hw-rose   { background: linear-gradient(135deg, #f43f5e, #e11d48); }
+
+        .hw-label {
+            flex-shrink: 0;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+        .hw-value {
+            flex: 1;
+            text-align: right;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        /* APP 下载入口 */
+        .app-download {
+            text-decoration: none;
+            color: #2E5A47;
+            font-weight: 400;
+            display: inline-flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 5px;
+        }
+        .app-download:hover { opacity: 0.75; }
+        [data-theme="dark"] .app-download { color: #6cc49a; }
+
+        /* 可编辑行 */
+        .hw-editable .hw-control {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+        }
+        .hw-control input {
+            flex: 1; min-width: 0;
+            padding: 5px 10px;
+            font-size: 0.85rem;
+            border: 1px solid transparent;
+            border-radius: 6px;
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            text-align: left;
+            transition: all 0.15s;
+        }
+        .hw-control input:focus {
+            outline: none;
+            border-color: var(--primary-color, #3b82f6);
+            box-shadow: 0 0 0 2px rgba(59,130,246,0.12);
+        }
+
+        /* 行内保存按钮 */
+        .hw-save-btn {
+            width: 30px; height: 30px; padding: 0;
+            flex-shrink: 0;
+            border-radius: 7px; cursor: pointer;
+            background: linear-gradient(135deg, #a855f7, #7c3aed);
+            color: #fff; border: none;
+            display: inline-flex; align-items: center; justify-content: center;
+            transition: all 0.2s;
+        }
+        .hw-save-btn:hover { transform: scale(1.06); filter: brightness(1.1); }
+        .hw-save-btn:active { transform: scale(0.94); }
+        .hw-save-btn i { line-height: 1; font-size: 0.8rem; }
+
+        /* 状态提示 */
+        .ai-config-status {
+            margin-top: 10px;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            text-align: center;
+        }
+        .ai-config-status.ok { color: #3a9d5c; background: rgba(58,157,92,0.08); }
+        .ai-config-status.err { color: #dc2626; background: rgba(220,38,38,0.08); }
+        
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .form-group {
+            flex: 1;
+            min-width: 200px;
+            max-width: 300px;
+        }
+        
+        .form-group.full-width {
+            min-width: 100%;
+        }
+        
+        .modal-footer {
+            padding: 15px 20px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+        
+        .btn-cancel {
+            background-color: var(--neutral-color);
+        }
+        
+        .btn-cancel:hover {
+            background-color: var(--neutral-hover);
+        }
+        
+        /* 模态框按钮样式 */
+        .modal-footer .btn {
+            padding: 8px 16px;
+            width: auto;
+            min-width: 70px;
+            font-size: 14px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        
+        /* 设置弹窗（左侧菜单栏 + 右侧内容栏） */
+        #settings-modal .modal {
+            max-width: 640px;
+            border-radius: 16px;
+            overflow: hidden;
+        }
+        
+        #settings-modal .modal-header {
+            padding: 18px 20px 6px;
+            border-bottom: none;
+        }
+        
+        #settings-modal .modal-header h3 {
+            font-size: 1.35rem;
+            font-weight: 700;
+        }
+        
+        #settings-modal .modal-header h3 i {
+            display: none;
+        }
+        
+        #settings-modal .modal-close {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 16px;
+            height: 16px;
+            padding: 0;
+            font-size: 1rem;
+            line-height: 1;
+            color: var(--text-secondary);
+        }
+        
+        .settings-layout {
+            display: flex;
+            min-height: 240px;
+        }
+        
+        .settings-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            flex-shrink: 0;
+            width: 152px;
+            padding: 8px 10px 16px;
+            border-right: 1px solid var(--border-color);
+        }
+        
+        .settings-nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border: none;
+            border-radius: 8px;
+            background: none;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 0.9rem;
+            text-align: left;
+            cursor: pointer;
+        }
+        
+        .settings-nav-item i {
+            width: 16px;
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+        
+        .settings-nav-item:hover {
+            background-color: rgba(52, 152, 219, 0.08);
+        }
+        
+        .settings-nav-item.active {
+            background-color: rgba(52, 152, 219, 0.12);
+            color: var(--accent-color);
+        }
+        
+        .settings-nav-item.active i {
+            color: var(--accent-color);
+        }
+        
+        .settings-content {
+            flex: 1;
+            min-width: 0;
+            padding: 12px 12px 16px;
+        }
+        
+        .settings-panel {
+            display: none;
+        }
+        
+        .settings-panel.active {
+            display: block;
+        }
+        
+        .settings-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 14px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+        }
+        
+        .settings-row-title {
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+        
+        .theme-segment {
+            display: inline-flex;
+            flex-shrink: 0;
+            padding: 3px;
+            border-radius: 8px;
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+        
+        .theme-segment-item {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            background: none;
+            color: var(--text-secondary);
+            font-family: inherit;
+            font-size: 0.8rem;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+        
+        .theme-segment-item.active {
+            background-color: var(--bg-secondary);
+            color: var(--accent-color);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+        }
+        
+        /* 数据管理：与 AI / 关于 面板一致的分组列表行 */
+        .data-row {
+            width: 100%;
+            border: none;
+            background: none;
+            font-family: inherit;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .data-row:hover,
+        .data-row:active {
+            background-color: rgba(52, 152, 219, 0.08);
+        }
+
+        /* 导出格式选择：行内小按钮 */
+        .export-formats {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        .format-chip {
+            padding: 4px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background: none;
+            color: var(--text-secondary);
+            font-family: inherit;
+            font-size: 0.75rem;
+            line-height: 1.5;
+            cursor: pointer;
+            transition: border-color 0.2s, color 0.2s, background-color 0.2s;
+        }
+
+        .format-chip:hover,
+        .format-chip:active {
+            border-color: var(--accent-color);
+            color: var(--accent-color);
+            background-color: rgba(52, 152, 219, 0.08);
+        }
+        
+        /* 窄屏下设置窗口：仿华为设置页结构（整页 + 分组卡片） */
+        @media (max-width: 600px) {
+            #settings-modal {
+                padding: 0;
+            }
+            
+            #settings-modal .modal {
+                width: 100%;
+                max-width: 100%;
+                height: 100%;
+                max-height: 100%;
+                display: flex;
+                flex-direction: column;
+                border-radius: 0;
+                background-color: var(--bg-primary);
+                box-shadow: none;
+                overflow: hidden;
+                animation: settingsSlideIn 0.25s ease-out;
+            }
+            
+            @keyframes settingsSlideIn {
+                from {
+                    transform: translateX(100%);
+                }
+                to {
+                    transform: translateX(0);
+                }
+            }
+            
+            #settings-modal .modal-header {
+                flex-shrink: 0;
+                padding: 16px 16px 8px;
+                border-bottom: none;
+                background-color: var(--bg-primary);
+            }
+            
+            #settings-modal .modal-header h3 {
+                font-size: 1.6rem;
+                font-weight: 700;
+            }
+            
+            .settings-layout {
+                flex: 1;
+                flex-direction: column;
+                min-height: 0;
+                padding-bottom: calc(24px + env(safe-area-inset-bottom));
+                overflow-y: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+            
+            /* 手机端不再使用左侧/顶部菜单，改为整页分组展示 */
+            .settings-nav {
+                display: none;
+            }
+            
+            .settings-content {
+                padding: 0;
+            }
+            
+            .settings-panel {
+                display: block;
+            }
+            
+            /* 分组标题 */
+            #panel-appearance::before,
+            #panel-data::before,
+            #panel-ai::before,
+            #panel-about::before {
+                display: block;
+                padding: 16px 24px 8px;
+                font-size: 0.8rem;
+                font-weight: 500;
+                color: var(--text-secondary);
+            }
+            
+            #panel-appearance::before { content: '主题模式'; }
+            #panel-data::before { content: '数据管理'; }
+            #panel-ai::before { content: 'AI 设置'; }
+            #panel-about::before { content: '关于系统'; }
+            
+            /* 分组卡片 */
+            .settings-row {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 12px;
+                margin: 0 12px;
+                padding: 16px;
+                border: none;
+                border-radius: 16px;
+                background-color: var(--bg-secondary);
+            }
+            
+            /* AI 设置面板手机端适配 */
+            #panel-ai .settings-group-card {
+                margin: 0 12px 12px;
+                border-radius: 14px;
+            }
+            #panel-ai .settings-row-huawei {
+                padding: 14px 14px;
+                gap: 12px;
+            }
+            .settings-row-huawei + .settings-row-huawei::before {
+                left: 44px;
+            }
+
+            /* 关于面板手机端 → 和 AI 设置同款 */
+            #panel-about .settings-group-card {
+                margin: 0 12px 12px;
+                border-radius: 14px;
+            }
+            #panel-about .settings-row-huawei {
+                padding: 14px 14px;
+                gap: 12px;
+            }
+            /* 第一行：logo 作为"图标槽" */
+            .hw-logo-icon {
+                width: 30px; height: 30px;
+                border-radius: 7px;
+                object-fit: contain;
+                flex-shrink: 0;
+                background: transparent;
+            }
+            .hw-value-sub {
+                font-size: 0.72rem;
+                opacity: 0.6;
+                white-space: nowrap;
+            }
+            .hw-icon {
+                width: 28px; height: 28px; font-size: 0.75rem; border-radius: 7px;
+            }
+            .hw-label { font-size: 0.88rem; }
+            .hw-value { font-size: 0.82rem; }
+            .hw-control input { font-size: 0.85rem; }
+            .ai-config-status {
+                margin: 0 12px;
+                font-size: 0.78rem;
+                padding: 10px 14px;
+            }
+
+            /* AI 弹窗手机端 */
+            .ai-modal { max-width: 100%; width: 100%; border-radius: 0; }
+            .ai-step { padding: 12px; }
+            .ai-tab { font-size: 0.82rem; padding: 7px 8px; }
+            .ai-image-drop { min-height: 200px; }
+            .ai-image-empty { padding: 20px 16px; min-height: 200px; }
+            .ai-image-empty > i { font-size: 1.6rem; margin-bottom: 12px; }
+            .ai-image-empty-title { font-size: 0.9rem; margin-bottom: 4px; }
+            .ai-image-empty-sub { font-size: 0.72rem; margin-bottom: 14px; }
+            .ai-image-empty-text { margin-bottom: 14px; }
+            .ai-image-btn-row { flex-direction: column; gap: 10px; }
+            .ai-image-btn-row .btn {
+                width: 100% !important; height: auto;
+                padding: 12px 16px; font-size: 0.9rem; min-height: 44px;
+                justify-content: center; border-radius: 10px;
+            }
+            .ai-image-preview img { max-height: 220px; }
+            .ai-image-preview { padding: 8px; }
+            .ai-image-remove { width: 32px; height: 32px; }
+            .ai-image-meta { font-size: 0.68rem; }
+            .ai-image-extra-wrap { margin-top: 10px; }
+            #ai-image-extra { min-height: 50px; font-size: 0.82rem; }
+            #ai-input-text { min-height: 160px; }
+            .ai-input-footer { margin-top: 12px; gap: 8px; }
+            .ai-input-footer .btn { padding: 8px 14px; font-size: 0.85rem; }
+            
+            .theme-segment {
+                width: 100%;
+                background-color: rgba(127, 140, 141, 0.14);
+            }
+            
+            .theme-segment-item {
+                flex: 1;
+                padding: 8px 4px;
+            }
+            
+            .theme-segment-item.active {
+                background-color: rgba(52, 152, 219, 0.16);
+                box-shadow: none;
+            }
+            
+            /* 数据管理：与 AI / 关于 面板保持一致 */
+            #panel-data .settings-group-card {
+                margin: 0 12px 12px;
+                border-radius: 14px;
+            }
+            #panel-data .settings-row-huawei {
+                padding: 14px 14px;
+            }
+        }
+        
+        @media (max-width: 1200px) {
+            .tasks-table-container {
+                overflow-x: auto;
+            }
+            
+            .tasks-table {
+                min-width: 1000px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header-top {
+                align-items: flex-start;
+            }
+            
+            .header-buttons {
+                margin-left: auto;
+            }
+            
+            /* 统计卡片保持一行，避免纵向堆叠 */
+            .stats {
+                flex-direction: row;
+                gap: 8px;
+                padding: 10px 8px;
+            }
+            
+            .stat-box {
+                padding: 4px;
+            }
+            
+            .stat-value {
+                font-size: 1.25rem;
+            }
+            
+            .filters {
+                flex-direction: column;
+                gap: 12px;
+                padding: 0;
+                margin-bottom: 0;
+                background-color: transparent;
+                box-shadow: none;
+            }
+            
+            .filter-group {
+                min-width: 100%;
+            }
+            
+            .filters input,
+            .filters select {
+                width: 100%;
+                max-width: none;
+            }
+            
+            .modal-overlay {
+                padding: 10px;
+            }
+            
+            .modal {
+                max-height: 92vh;
+            }
+            
+            /* 添加/编辑任务弹窗：居中显示，头尾固定、中间滚动 */
+            #task-modal .modal {
+                height: auto;
+                max-height: 92vh;
+                display: flex;
+                flex-direction: column;
+                overflow: hidden;
+                animation: none;
+            }
+            
+            /* 表单是 .modal 的直接子项，同样需要参与纵向分配 */
+            #task-modal form {
+                display: flex;
+                flex-direction: column;
+                flex: 1;
+                min-height: 0;
+            }
+            
+            #task-modal .modal-header {
+                flex-shrink: 0;
+                padding: 10px 16px 12px;
+            }
+            
+            #task-modal .modal-header h3 {
+                font-size: 1.1rem;
+            }
+            
+            #task-modal .modal-body {
+                flex: 1;
+                min-height: 0;
+                overflow-y: auto;
+                padding: 14px 16px;
+                -webkit-overflow-scrolling: touch;
+            }
+            
+            #task-modal .modal-footer {
+                flex-shrink: 0;
+                padding: 12px 16px;
+                background-color: var(--bg-secondary);
+            }
+            
+            #task-modal .form-row {
+                gap: 12px;
+                margin-bottom: 12px;
+            }
+            
+            #task-modal .form-group {
+                margin-bottom: 0;
+            }
+            
+            #task-modal .form-group label {
+                margin-bottom: 6px;
+                font-size: 0.85rem;
+            }
+            
+            #task-modal input,
+            #task-modal select,
+            #task-modal textarea {
+                min-height: 42px;
+                padding: 10px 12px;
+                border-radius: 8px;
+                max-width: 100%;
+            }
+            
+            #task-modal textarea {
+                min-height: 60px;
+            }
+            
+            .form-row {
+                flex-direction: column;
+            }
+            
+            .form-group {
+                min-width: 100%;
+                max-width: none;
+            }
+            
+            /* 任务表格在移动端转为卡片式布局 */
+            .tasks-list-container {
+                background-color: transparent;
+                box-shadow: none;
+                overflow: visible;
+            }
+            
+            .tasks-table-container {
+                overflow: visible;
+            }
+            
+            .tasks-table {
+                display: block;
+                min-width: 0;
+            }
+            
+            .tasks-table thead {
+                display: block;
+            }
+            
+            .tasks-table thead tr {
+                display: flex;
+            }
+            
+            .tasks-table th {
+                display: none;
+            }
+            
+            /* 保留排序入口：仅展示可排序的列 */
+            .tasks-table th.sortable {
+                display: flex;
+                flex: 1;
+                align-items: center;
+                justify-content: center;
+                padding: 10px 14px 10px 4px;
+                font-size: 0.78rem;
+                border-right: 1px solid var(--border-color);
+            }
+            
+            .tasks-table th.sortable:after {
+                right: 3px;
+                font-size: 11px;
+            }
+            
+            .tasks-table th:nth-child(4) {
+                border-right: none;
+            }
+            
+            /* 排序条与卡片外观 */
+            .tasks-table thead {
+                background-color: var(--bg-secondary);
+                border-bottom: none;
+                border-radius: 10px;
+                overflow: hidden;
+            }
+            
+            .tasks-table tbody {
+                display: block;
+            }
+            
+            .tasks-table tbody tr {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) auto;
+                grid-template-areas:
+                    "project status"
+                    "content content"
+                    "date date"
+                    "person actions";
+                gap: 6px 10px;
+                align-items: center;
+                padding: 12px 14px;
+                margin-top: 10px;
+                background-color: var(--bg-secondary);
+                border: 1px solid var(--border-color);
+                border-radius: 10px;
+                box-shadow: var(--shadow);
+            }
+            
+            .tasks-table tbody tr:hover {
+                background-color: var(--bg-secondary);
+                transform: none;
+            }
+            
+            /* 重置桌面端各列固定宽度 */
+            .tasks-table td:nth-child(n) {
+                display: block;
+                width: auto;
+                min-width: 0;
+                max-width: none;
+                padding: 0;
+                border: none;
+                text-align: left;
+                font-size: 0.9rem;
+            }
+            
+            .tasks-table td:nth-child(1) {
+                grid-area: project;
+            }
+            
+            .tasks-table td:nth-child(2) {
+                grid-area: content;
+            }
+            
+            .tasks-table td:nth-child(3) {
+                grid-area: status;
+                justify-self: end;
+                text-align: right;
+            }
+            
+            /* 日期信息合并为一行，便于快速浏览 */
+            .tasks-table td:nth-child(4) {
+                grid-area: date;
+                display: flex;
+                flex-wrap: wrap;
+                align-items: baseline;
+                gap: 2px 8px;
+            }
+            
+            .tasks-table td:nth-child(5) {
+                grid-area: person;
+                justify-self: start;
+                text-align: left;
+                font-weight: 600;
+            }
+            
+            .tasks-table td:nth-child(6) {
+                grid-area: actions;
+                justify-self: end;
+            }
+            
+            .tasks-table td:nth-child(4) .date:before {
+                content: "开始：";
+                font-size: 0.75rem;
+                font-weight: 400;
+                color: var(--text-secondary);
+            }
+            
+            .tasks-table td:nth-child(4) .days-ago,
+            .tasks-table td:nth-child(4) .countdown {
+                margin-top: 0;
+            }
+            
+            .tasks-table td:nth-child(4) .days-ago {
+                font-size: 0.72rem;
+            }
+            
+            .tasks-table td:nth-child(4) .countdown {
+                padding: 1px 8px;
+                border-radius: 999px;
+                background-color: var(--bg-tertiary);
+                font-size: 0.72rem;
+            }
+            
+            .tasks-table td:nth-child(4) .countdown.overdue {
+                background-color: rgba(231, 76, 60, 0.12);
+                color: var(--danger-color);
+            }
+            
+            .tasks-table td:nth-child(5):before {
+                content: "负责人：";
+                font-size: 0.75rem;
+                font-weight: 400;
+                color: var(--text-secondary);
+            }
+            
+            .tasks-table td:nth-child(6) .task-actions {
+                justify-content: flex-end;
+            }
+            
+            /* 移动端任务信息层级 */
+            .tasks-table .project-name {
+                font-size: 1rem;
+            }
+            
+            .tasks-table .remark-text {
+                font-size: 0.8rem !important;
+            }
+            
+            /* 手机端完整展示主要工作内容 */
+            .tasks-table .main-content-preview {
+                display: block;
+                overflow: visible;
+                white-space: pre-wrap;
+                word-break: break-word;
+            }
+            
+            /* 手机端放大复选框，便于点按 */
+            .tasks-table .task-item-checkbox {
+                width: 18px;
+                height: 18px;
+                min-width: 18px;
+                margin-top: 1px;
+            }
+            
+            /* 状态改为胶囊标签 */
+            .tasks-table .status-cell {
+                padding: 3px 10px 3px 6px;
+                border: 1px solid var(--border-color);
+                border-radius: 999px;
+                background-color: var(--bg-tertiary);
+                gap: 5px;
+            }
+            
+            .status-icon {
+                flex-shrink: 0;
+                width: 22px;
+                height: 22px;
+            }
+            
+            .status-text {
+                display: inline;
+                font-size: 0.75rem;
+                white-space: nowrap;
+            }
+            
+            .empty-state {
+                padding: 40px 16px;
+            }
+        }
+        
+        /* 手机屏幕适配 */
+        @media (max-width: 480px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header-left h1 {
+                font-size: 1.2rem;
+            }
+            
+            .subtitle {
+                font-size: 0.75rem;
+            }
+            
+            .header-buttons {
+                gap: 8px;
+            }
+            
+            .btn-theme, .btn-filter, .btn-add, .btn-ai {
+                width: 32px;
+                height: 32px;
+                padding: 6px;
+            }
+            
+            .btn-theme i, .btn-filter i, .btn-add i, .btn-ai i {
+                font-size: 0.9rem;
+            }
+            
+            .stats {
+                gap: 8px;
+            }
+            
+            .stat-item {
+                padding: 15px;
+            }
+            
+            .stat-number {
+                font-size: 2.5rem;
+            }
+            
+            .stat-label {
+                font-size: 0.75rem;
+            }
+            
+            .filters {
+                gap: 10px;
+            }
+            
+            .filter-group {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .filter-group label {
+                margin-bottom: 5px;
+            }
+            
+            select, input {
+                width: 100%;
+                max-width: none;
+            }
+            
+            .modal-content {
+                margin: 10px;
+                padding: 15px;
+            }
+            
+            .modal-title {
+                font-size: 1.2rem;
+            }
+            
+            .form-group {
+                margin-bottom: 15px;
+            }
+            
+            .form-group label {
+                font-size: 0.9rem;
+            }
+            
+            input, select, textarea {
+                font-size: 16px;
+                padding: 8px;
+            }
+            
+            .modal-footer {
+                gap: 10px;
+            }
+            
+            .modal-footer .btn {
+                width: auto;
+                flex: 1;
+                min-width: 0;
+                font-size: 14px;
+                padding: 10px;
+            }
+            
+            .tasks-table tbody tr {
+                padding: 10px 12px;
+            }
+            
+            .task-actions {
+                gap: 8px;
+            }
+            
+            .btn-edit, .btn-delete {
+                width: 34px;
+                height: 34px;
+                padding: 8px;
+            }
+            
+            .btn-edit i, .btn-delete i {
+                font-size: 12px;
+            }
+            .btn-delete {
+                margin-right: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <div class="header-top">
+                    <div class="header-left">
+                        <h1><img src="logo.png" alt="logo" class="header-logo"> 任务管理</h1>
+                        <p class="subtitle">高效管理项目任务，跟踪进度，提升团队协作效率</p>
+                    </div>
+                    <div class="header-buttons">
+                        <button class="btn btn-add" id="add-task-btn" title="添加新任务">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                        <button class="btn btn-ai" id="ai-import-btn" title="AI 智能导入任务">
+                            <i class="fas fa-wand-magic-sparkles"></i>
+                        </button>
+                        <input type="file" id="import-file" accept=".txt,.json,text/plain,application/json" style="display: none;">
+                        <button class="btn btn-filter" id="filter-button" title="筛选">
+                            <i class="fas fa-search"></i>
+                        </button>
+                        <button class="btn btn-filter" id="settings-button" title="设置">
+                            <i class="fas fa-cog"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="stats">
+                    <div class="stat-box stat-total">
+                        <div class="stat-value" id="total-count">0</div>
+                        <div class="stat-label">任务总数</div>
+                    </div>
+                    <div class="stat-box status-not-started">
+                        <div class="stat-value" id="not-started-count">0</div>
+                        <div class="stat-label">未开始</div>
+                    </div>
+                    <div class="stat-box status-in-progress">
+                        <div class="stat-value" id="in-progress-count">0</div>
+                        <div class="stat-label">进行中</div>
+                    </div>
+                    <div class="stat-box status-completed">
+                        <div class="stat-value" id="completed-count">0</div>
+                        <div class="stat-label">已完成</div>
+                    </div>
+                </div>
+            </div>
+        </header>
+        
+        <!-- 筛选弹窗 -->
+        <div class="modal-overlay" id="filter-modal">
+            <div class="modal">
+                <div class="modal-header">
+                    <h3><i class="fas fa-filter"></i> 任务筛选</h3>
+                    <button class="modal-close" id="filter-modal-close">&times;</button>
+                </div>
+                
+                <div class="modal-body">
+                    <div class="filters">
+                        <div class="filter-group">
+                            <label for="filter-project">按项目名称筛选</label>
+                            <input type="text" id="filter-project" placeholder="输入项目名称...">
+                        </div>
+                        
+                        <div class="filter-group">
+                            <label for="filter-person">按负责人筛选</label>
+                            <input type="text" id="filter-person" placeholder="输入负责人姓名...">
+                        </div>
+                        
+                        <div class="filter-group">
+                            <label for="filter-status">按状态筛选</label>
+                            <select id="filter-status">
+                                <option value="all">全部状态</option>
+                                <option value="not-started">未开始</option>
+                                <option value="in-progress">进行中</option>
+                                <option value="completed">已完成</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-cancel" id="filter-modal-cancel">取消</button>
+                    <button type="button" class="btn" id="filter-modal-apply">筛选</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- AI 导入任务弹窗 -->
+        <div class="modal-overlay" id="ai-modal">
+            <div class="modal ai-modal">
+                <div class="modal-header">
+                    <h3><i class="fas fa-wand-magic-sparkles"></i> AI 智能导入任务</h3>
+                    <button class="modal-close" id="ai-modal-close">&times;</button>
+                </div>
+                <div class="modal-body ai-modal-body">
+                    <!-- 错误提示条（动态显示/隐藏） -->
+                    <div class="ai-error-bar hidden" id="ai-error-bar">
+                        <i class="fas fa-circle-exclamation ai-error-icon"></i>
+                        <div class="ai-error-text" id="ai-error-text"></div>
+                        <button type="button" class="ai-error-close" onclick="document.getElementById('ai-error-bar').classList.add('hidden')">&times;</button>
+                    </div>
+
+                    <div id="ai-step-input" class="ai-step">
+                        <!-- Tab 切换 -->
+                        <div class="ai-tab-bar">
+                            <button type="button" class="ai-tab active" data-tab="text"><i class="fas fa-font"></i> 文本粘贴</button>
+                            <button type="button" class="ai-tab" data-tab="image"><i class="fas fa-camera"></i> 拍照 / 上传</button>
+                        </div>
+
+                        <!-- 文本 tab -->
+                        <div class="ai-tab-panel" data-panel="text">
+                            <textarea id="ai-input-text" placeholder="粘贴会议纪要、工作安排、聊天记录等自然语言文本...
+
+示例：
+项目A 综合办公楼装修工程
+1. 张工负责施工图审查，3月10日前完成
+2. 李工协调消防报审，3月15日提交材料
+3. 王工跟进弱电系统询价，月底前出清单
+
+项目B 厂区道路改造
+4. 赵队4月1日前进场，预计工期45天"></textarea>
+                        </div>
+
+                        <!-- 图片 tab -->
+                        <div class="ai-tab-panel hidden" data-panel="image">
+                            <div class="ai-image-drop" id="ai-image-drop">
+                                <div class="ai-image-empty" id="ai-image-empty">
+                                    <i class="fas fa-cloud-upload-alt"></i>
+                                    <div class="ai-image-empty-text">
+                                        <div class="ai-image-empty-title">点击或拖拽图片到这里</div>
+                                        <div class="ai-image-empty-sub">支持手写笔记、聊天截图、会议纪要、计划表格等</div>
+                                    </div>
+                                    <div class="ai-image-btn-row">
+                                        <button type="button" class="btn btn-ai-camera" id="ai-camera-btn">
+                                            <i class="fas fa-camera"></i> 拍照
+                                        </button>
+                                        <button type="button" class="btn btn-ai-gallery" id="ai-gallery-btn">
+                                            <i class="fas fa-images"></i> 从相册选择
+                                        </button>
+                                    </div>
+                                    <input type="file" id="ai-file-camera" accept="image/*" capture="environment" hidden>
+                                    <input type="file" id="ai-file-gallery" accept="image/*" hidden>
+                                </div>
+                                <div class="ai-image-preview hidden" id="ai-image-preview">
+                                    <img id="ai-image-preview-img" alt="预览">
+                                    <button type="button" class="ai-image-remove" id="ai-image-remove" title="移除图片">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                    <div class="ai-image-meta" id="ai-image-meta"></div>
+                                </div>
+                            </div>
+                            <div class="ai-image-extra-wrap">
+                                <textarea id="ai-image-extra" rows="2" placeholder="补充说明（可选）：如这张图是哪个项目、需要特别关注什么..."></textarea>
+                            </div>
+                        </div>
+
+                        <div class="ai-input-hint" id="ai-input-hint">
+                            <span>提示：粘贴整段文字，AI 会自动解析项目、任务、日期、负责人</span>
+                        </div>
+                        <div class="ai-input-footer">
+                            <button type="button" class="btn btn-cancel" id="ai-cancel-btn">取消</button>
+                            <button type="button" class="btn btn-primary" id="ai-parse-btn">
+                                AI 解析
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="ai-step-loading" class="ai-step ai-loading hidden">
+                        <div class="ai-spinner">
+                            <div class="spinner-ring"></div>
+                            <div class="spinner-text">AI 正在解析中...</div>
+                        </div>
+                    </div>
+
+                    <div id="ai-step-preview" class="ai-step hidden">
+                        <div class="ai-preview-header">
+                            <div class="ai-preview-title">解析结果预览 <span class="ai-count-badge" id="ai-count-badge">0</span></div>
+                            <button type="button" class="btn btn-cancel ai-back-btn" id="ai-back-btn"><i class="fas fa-arrow-left"></i> 返回重输</button>
+                        </div>
+                        <div class="ai-preview-list" id="ai-preview-list">
+                            <!-- JS 动态渲染 -->
+                        </div>
+                        <div class="ai-preview-footer">
+                            <button type="button" class="btn btn-cancel" id="ai-preview-cancel">取消</button>
+                            <button type="button" class="btn btn-primary" id="ai-import-confirm">
+                                <i class="fas fa-check-double"></i> 全部导入
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 设置弹窗 -->
+        <div class="modal-overlay" id="settings-modal">
+            <div class="modal">
+                <div class="modal-header">
+                    <h3><i class="fas fa-cog"></i> 设置</h3>
+                    <button class="modal-close" id="settings-modal-close">&times;</button>
+                </div>
+                <div class="settings-layout">
+                    <nav class="settings-nav">
+                        <button type="button" class="settings-nav-item active" data-panel="appearance">
+                            <i class="fas fa-palette"></i>
+                            <span>主题模式</span>
+                        </button>
+                        <button type="button" class="settings-nav-item" data-panel="data">
+                            <i class="fas fa-database"></i>
+                            <span>数据管理</span>
+                        </button>
+                        <button type="button" class="settings-nav-item" data-panel="ai">
+                            <i class="fas fa-robot"></i>
+                            <span>AI 设置</span>
+                        </button>
+                        <button type="button" class="settings-nav-item" data-panel="about">
+                            <i class="fas fa-info-circle"></i>
+                            <span>关于系统</span>
+                        </button>
+                    </nav>
+                    <div class="settings-content">
+                        <section class="settings-panel active" id="panel-appearance">
+                            <div class="settings-row">
+                                <div class="settings-row-title" id="theme-row-title">深色模式</div>
+                                <div class="theme-segment" id="theme-segment">
+                                    <button type="button" class="theme-segment-item" data-theme-mode="system">跟随系统</button>
+                                    <button type="button" class="theme-segment-item" data-theme-mode="light">浅色</button>
+                                    <button type="button" class="theme-segment-item" data-theme-mode="dark">深色</button>
+                                </div>
+                            </div>
+                        </section>
+                        <section class="settings-panel" id="panel-data">
+                            <div class="settings-group-card">
+                                <div class="settings-row-huawei">
+                                    <span class="hw-icon hw-blue"><i class="fas fa-download"></i></span>
+                                    <div class="hw-label">导出数据</div>
+                                    <div class="hw-value export-formats">
+                                        <button type="button" class="format-chip" id="export-txt">TXT</button>
+                                        <button type="button" class="format-chip" id="export-json">JSON</button>
+                                    </div>
+                                </div>
+                                <button type="button" class="settings-row-huawei data-row" id="import-button">
+                                    <span class="hw-icon hw-green"><i class="fas fa-upload"></i></span>
+                                    <div class="hw-label">导入数据</div>
+                                    <div class="hw-value">TXT / JSON</div>
+                                </button>
+                            </div>
+                        </section>
+                        <section class="settings-panel" id="panel-ai">
+                            <!-- AI 设置统一分组卡 -->
+                            <div class="settings-group-card">
+                                <div class="settings-row-huawei">
+                                    <span class="hw-icon hw-purple"><i class="fas fa-robot"></i></span>
+                                    <div class="hw-label">AI 服务</div>
+                                    <div class="hw-value">DeepSeek（默认）</div>
+                                </div>
+                                <div class="settings-row-huawei">
+                                    <span class="hw-icon hw-blue"><i class="fas fa-cube"></i></span>
+                                    <div class="hw-label">模型</div>
+                                    <div class="hw-value">deepseek-chat</div>
+                                </div>
+                                <div class="settings-row-huawei hw-editable">
+                                    <span class="hw-icon hw-amber"><i class="fas fa-key"></i></span>
+                                    <div class="hw-label">API Key</div>
+                                    <div class="hw-control">
+                                        <input type="password" id="ai-api-key" placeholder="sk-xxxxxxxxxxxxxxxx" autocomplete="new-password" autocapitalize="off" spellcheck="false">
+                                        <button type="button" class="hw-save-btn" id="ai-config-save" title="保存配置">
+                                            <i class="fas fa-save"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="settings-row-huawei hw-editable">
+                                    <span class="hw-icon hw-green"><i class="fas fa-link"></i></span>
+                                    <div class="hw-label">接口地址</div>
+                                    <div class="hw-control">
+                                        <input type="text" id="ai-api-base" placeholder="https://api.deepseek.com/v1">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="ai-config-status" id="ai-config-status"></div>
+                        </section>
+                        <section class="settings-panel" id="panel-about">
+                            <div class="settings-group-card">
+                                <div class="settings-row-huawei">
+                                    <img src="logo.png" alt="logo" class="hw-logo-icon">
+                                    <div class="hw-label">任务管理系统</div>
+                                    <div class="hw-value hw-value-sub">Task Manager</div>
+                                </div>
+                                <div class="settings-row-huawei">
+                                    <span class="hw-icon hw-blue"><i class="fas fa-code-branch"></i></span>
+                                    <div class="hw-label">版本号</div>
+                                    <div class="hw-value">v1.0.10</div>
+                                </div>
+                                <div class="settings-row-huawei">
+                                    <span class="hw-icon hw-green"><i class="fas fa-calendar-alt"></i></span>
+                                    <div class="hw-label">构建日期</div>
+                                    <div class="hw-value">2026-11-26</div>
+                                </div>
+                                <div class="settings-row-huawei">
+                                    <span class="hw-icon hw-purple"><i class="fas fa-mobile-screen-button"></i></span>
+                                    <div class="hw-label">手机 APP</div>
+                                    <a class="hw-value app-download" href="/api/app/download" download="TaskManager-v1.0.10.apk">
+                                        <i class="fas fa-download"></i>下载 v1.0.10</a>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tasks-list-container">
+            <div class="tasks-table-container">
+                <table class="tasks-table">
+                    <thead>
+                        <tr>
+                            <th>项目名称</th>
+                            <th>主要工作内容</th>
+                            <th class="sortable sort-asc" data-sort="status">完成情况</th>
+                            <th class="sortable" data-sort="date">开始时间</th>
+                            <th>负责人</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tasks-table-body">
+                        <!-- 任务行将通过JavaScript动态生成 -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div id="empty-state" class="empty-state" style="display: none;">
+                <i class="fas fa-clipboard-list"></i>
+                <h3>暂无任务数据</h3>
+                <p>点击"添加新任务"按钮创建第一个任务</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 弹窗 -->
+    <div class="modal-overlay" id="task-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3><i class="fas fa-tasks"></i> <span id="modal-title">添加新任务</span></h3>
+                <button class="modal-close" id="modal-close">&times;</button>
+            </div>
+            
+            <form id="task-form">
+                <div class="modal-body">
+                    <input type="hidden" id="task-id">
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="project-name">项目名称 <span class="required">*</span></label>
+                            <input type="text" id="project-name" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="status">完成情况 <span class="required">*</span></label>
+                            <select id="status" required>
+                                <option value="not-started">未开始</option>
+                                <option value="in-progress">进行中</option>
+                                <option value="completed">已完成</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="start-date">任务开始时间 <span class="required">*</span></label>
+                            <input type="date" id="start-date" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="end-date">任务截止时间</label>
+                            <input type="date" id="end-date">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="responsible-person">负责人 <span class="required">*</span></label>
+                            <input type="text" id="responsible-person" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group full-width">
+                        <label for="main-content">主要工作内容 <span class="required">*</span></label>
+                        <textarea id="main-content" rows="1" required></textarea>
+                    </div>
+                    
+                    <div class="form-group full-width">
+                        <label for="remark">备注</label>
+                        <textarea id="remark" rows="1"></textarea>
+                    </div>
+                </div>
+                
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-cancel" id="modal-cancel">取消</button>
+                    <button type="submit" class="btn" id="submit-btn">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // 任务数据
+        let tasks = [];
+        let editTaskId = null;
+        let modal = document.getElementById('task-modal');
+        let currentSort = 'status-asc'; // 默认按状态排序：未开始 → 进行中 → 已完成
+        const API_URL = '/api/tasks';
+        let lastTasksSignature = ''; // 最近一次渲染的数据签名，用于多端同步判断
+        let autoRefreshTimer = null;
+
+        // 主题切换功能
+        function initTheme() {
+            // 从本地存储加载主题
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+        }
+        
+        function setTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('theme', theme);
+        }
+        
+        // 从API获取任务
+        async function fetchTasks() {
+            try {
+                const response = await fetch(API_URL, { cache: 'no-store' });
+                tasks = await response.json();
+                lastTasksSignature = JSON.stringify(tasks);
+                return tasks;
+            } catch (error) {
+                console.error('获取任务失败:', error);
+                return [];
+            }
+        }
+        
+        // 保存任务到API
+        async function saveTaskToAPI(taskData) {
+            try {
+                if (editTaskId) {
+                    // 更新现有任务
+                    const response = await fetch(`${API_URL}/${editTaskId}`, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(taskData)
+                    });
+                    return await response.json();
+                } else {
+                    // 添加新任务
+                    const response = await fetch(API_URL, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(taskData)
+                    });
+                    return await response.json();
+                }
+            } catch (error) {
+                console.error('保存任务失败:', error);
+                throw error;
+            }
+        }
+        
+        // 删除任务
+        async function deleteTaskFromAPI(id) {
+            try {
+                await fetch(`${API_URL}/${id}`, {
+                    method: 'DELETE'
+                });
+            } catch (error) {
+                console.error('删除任务失败:', error);
+                throw error;
+            }
+        }
+        
+        // 切换任务状态
+        async function toggleTaskStatusOnAPI(id) {
+            try {
+                const response = await fetch(`${API_URL}/${id}/status`, {
+                    method: 'PUT'
+                });
+                return await response.json();
+            } catch (error) {
+                console.error('切换任务状态失败:', error);
+                throw error;
+            }
+        }
+        
+        // ─── 多端同步：后台轮询 + 回到前台立即刷新 ───
+        // 其他端（电脑/另一台手机）修改数据后，本页面自动更新，无需重启
+        async function refreshTasksIfChanged(force = false) {
+            // 任务编辑弹窗打开时不刷新，避免覆盖正在填写的内容
+            if (modal && modal.style.display === 'flex') return;
+            try {
+                const response = await fetch(API_URL, { cache: 'no-store' });
+                if (!response.ok) return;
+                const latest = await response.json();
+                const signature = JSON.stringify(latest);
+                if (!force && signature === lastTasksSignature) return;
+                lastTasksSignature = signature;
+                tasks = latest;
+                filterTasks();
+                updateStats();
+            } catch (error) {
+                // 网络波动时静默跳过，等待下一轮
+            }
+        }
+
+        // 暴露给 Android 外壳，APP 回到前台时可主动触发
+        window.__refreshTasks = function() {
+            return refreshTasksIfChanged(true);
+        };
+
+        function startAutoRefresh() {
+            if (autoRefreshTimer) clearInterval(autoRefreshTimer);
+            autoRefreshTimer = setInterval(function() {
+                if (document.visibilityState === 'visible') refreshTasksIfChanged();
+            }, 5000);
+            document.addEventListener('visibilitychange', function() {
+                if (document.visibilityState === 'visible') refreshTasksIfChanged(true);
+            });
+            window.addEventListener('focus', function() {
+                refreshTasksIfChanged(true);
+            });
+        }
+        
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', async function() {
+            // 初始化主题
+            initTheme();
+            
+            // 设置默认日期为今天
+            document.getElementById('start-date').valueAsDate = new Date();
+            
+            // 从API加载任务列表
+            await fetchTasks();
+            sortAndRenderTasks();
+            updateStats();
+            syncStatBoxActive('all');
+            // 开启多端自动同步
+            startAutoRefresh();
+            document.getElementById('add-task-btn').addEventListener('click', openAddModal);
+            
+            // 表单提交事件
+            document.getElementById('task-form').addEventListener('submit', handleFormSubmit);
+            
+            // 筛选器事件
+            document.getElementById('filter-status').addEventListener('change', function() {
+                filterTasks();
+                syncStatBoxActive(this.value);
+            });
+            document.getElementById('filter-project').addEventListener('input', filterTasks);
+            document.getElementById('filter-person').addEventListener('input', filterTasks);
+            
+            // 统计卡片点击筛选事件
+            document.querySelector('.stat-box.stat-total').addEventListener('click', () => quickFilterByStatus('all'));
+            document.querySelector('.stat-box.status-not-started').addEventListener('click', () => quickFilterByStatus('not-started'));
+            document.querySelector('.stat-box.status-in-progress').addEventListener('click', () => quickFilterByStatus('in-progress'));
+            document.querySelector('.stat-box.status-completed').addEventListener('click', () => quickFilterByStatus('completed'));
+            
+            // 表头排序事件
+            document.querySelectorAll('.tasks-table th.sortable').forEach(th => {
+                th.addEventListener('click', function() {
+                    const sortField = this.dataset.sort;
+                    sortByColumn(sortField);
+                });
+            });
+            
+            // 弹窗关闭事件
+            document.getElementById('modal-close').addEventListener('click', closeModal);
+            document.getElementById('modal-cancel').addEventListener('click', closeModal);
+            
+
+            
+            // 筛选弹窗事件
+            const filterModal = document.getElementById('filter-modal');
+            
+            // 筛选按钮点击事件
+            document.getElementById('filter-button').addEventListener('click', function() {
+                filterModal.style.display = 'flex';
+            });
+            
+            // 筛选弹窗关闭事件
+            document.getElementById('filter-modal-close').addEventListener('click', function() {
+                filterModal.style.display = 'none';
+            });
+            
+            // 筛选弹窗取消按钮点击事件
+            document.getElementById('filter-modal-cancel').addEventListener('click', function() {
+                filterModal.style.display = 'none';
+            });
+            
+            // 筛选弹窗应用按钮点击事件
+            document.getElementById('filter-modal-apply').addEventListener('click', function() {
+                filterTasks();
+                filterModal.style.display = 'none';
+            });
+            
+
+            
+            // 设置弹窗事件
+            const settingsModal = document.getElementById('settings-modal');
+            
+            document.getElementById('settings-button').addEventListener('click', function() {
+                settingsModal.style.display = 'flex';
+            });
+            
+            document.getElementById('settings-modal-close').addEventListener('click', function() {
+                settingsModal.style.display = 'none';
+            });
+            
+            // 导入后关闭设置弹窗
+            document.getElementById('import-button').addEventListener('click', function() {
+                settingsModal.style.display = 'none';
+            });
+            
+            // 设置弹窗左侧菜单切换
+            document.querySelectorAll('.settings-nav-item').forEach(function(item) {
+                item.addEventListener('click', function() {
+                    document.querySelectorAll('.settings-nav-item').forEach(function(nav) {
+                        nav.classList.remove('active');
+                    });
+                    document.querySelectorAll('.settings-panel').forEach(function(panel) {
+                        panel.classList.remove('active');
+                    });
+                    this.classList.add('active');
+                    document.getElementById('panel-' + this.dataset.panel).classList.add('active');
+                    // 切换到 AI 设置面板时加载配置
+                    if (this.dataset.panel === 'ai') loadAIConfig();
+                });
+            });
+            
+            // ─── AI 导入事件绑定 ───
+            const aiModal = document.getElementById('ai-modal');
+            document.getElementById('ai-import-btn').addEventListener('click', () => {
+                aiModal.style.display = 'flex';
+                switchAIStep('input');
+                resetAIForm();
+            });
+            document.getElementById('ai-modal-close').addEventListener('click', () => { aiModal.style.display = 'none'; });
+            document.getElementById('ai-cancel-btn').addEventListener('click', () => { aiModal.style.display = 'none'; });
+            document.getElementById('ai-preview-cancel').addEventListener('click', () => { aiModal.style.display = 'none'; });
+            document.getElementById('ai-parse-btn').addEventListener('click', handleAIParse);
+            document.getElementById('ai-back-btn').addEventListener('click', () => switchAIStep('input'));
+            document.getElementById('ai-import-confirm').addEventListener('click', handleAIImport);
+
+            // ─── AI Tab 切换 ───
+            document.querySelectorAll('.ai-tab').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const tab = btn.dataset.tab;
+                    document.querySelectorAll('.ai-tab').forEach(b => b.classList.toggle('active', b === btn));
+                    document.querySelectorAll('.ai-tab-panel').forEach(p => {
+                        p.classList.toggle('hidden', p.dataset.panel !== tab);
+                    });
+                    const hint = document.getElementById('ai-input-hint');
+                    if (hint) {
+                        hint.querySelector('span').textContent = tab === 'image'
+                            ? '提示：支持手写笔记、聊天截图、会议纪要照片，AI 会自动识别并拆解任务'
+                            : '提示：粘贴整段文字，AI 会自动解析项目、任务、日期、负责人';
+                    }
+                });
+            });
+
+            // ─── AI 图片上传事件 ───
+            document.getElementById('ai-camera-btn').addEventListener('click', () => document.getElementById('ai-file-camera').click());
+            document.getElementById('ai-gallery-btn').addEventListener('click', () => document.getElementById('ai-file-gallery').click());
+            document.getElementById('ai-file-camera').addEventListener('change', e => handleAIImageFile(e.target.files?.[0]));
+            document.getElementById('ai-file-gallery').addEventListener('change', e => handleAIImageFile(e.target.files?.[0]));
+            document.getElementById('ai-image-remove').addEventListener('click', resetAIImage);
+            const aiDrop = document.getElementById('ai-image-drop');
+            aiDrop.addEventListener('click', (e) => {
+                if (e.target.closest('.ai-image-btn-row') || e.target.closest('.ai-image-preview')) return;
+                document.getElementById('ai-file-gallery').click();
+            });
+            ['dragover', 'dragenter'].forEach(evt => aiDrop.addEventListener(evt, e => {
+                e.preventDefault(); aiDrop.classList.add('drag-over');
+            }));
+            ['dragleave', 'drop'].forEach(evt => aiDrop.addEventListener(evt, e => {
+                e.preventDefault(); aiDrop.classList.remove('drag-over');
+            }));
+            aiDrop.addEventListener('drop', e => {
+                const f = e.dataTransfer?.files?.[0];
+                if (f) handleAIImageFile(f);
+            });
+            
+            // AI 设置面板事件
+            document.getElementById('ai-config-save').addEventListener('click', saveAIConfig);
+            
+            // 主题切换事件（分段选择）
+            const themeSegment = document.getElementById('theme-segment');
+            const systemDarkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+            
+            function applyThemeMode(mode) {
+                const effectiveTheme = mode === 'system'
+                    ? (systemDarkQuery.matches ? 'dark' : 'light')
+                    : mode;
+                setTheme(effectiveTheme);
+                localStorage.setItem('theme-mode', mode);
+                themeSegment.querySelectorAll('.theme-segment-item').forEach(function(btn) {
+                    btn.classList.toggle('active', btn.dataset.themeMode === mode);
+                });
+                // 标题文字跟随所选模式
+                const themeTitles = { system: '跟随系统', light: '浅色模式', dark: '深色模式' };
+                document.getElementById('theme-row-title').textContent = themeTitles[mode] || '深色模式';
+            }
+            
+            themeSegment.querySelectorAll('.theme-segment-item').forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    applyThemeMode(this.dataset.themeMode);
+                });
+            });
+            
+            // 初始化选中项（兼容旧版本保存的主题值，深蓝主题已移除，回落到深色）
+            const savedThemeValue = localStorage.getItem('theme');
+            let savedThemeMode = localStorage.getItem('theme-mode') || savedThemeValue;
+            if (savedThemeMode === 'dark-blue') {
+                savedThemeMode = 'dark';
+            }
+            if (['system', 'light', 'dark'].indexOf(savedThemeMode) === -1) {
+                savedThemeMode = 'light';
+            }
+            applyThemeMode(savedThemeMode);
+            
+            // 跟随系统时，系统主题变化后同步
+            systemDarkQuery.addEventListener('change', function() {
+                if (localStorage.getItem('theme-mode') === 'system') {
+                    applyThemeMode('system');
+                }
+            });
+            
+            // 导出数据：按所选格式导出并关闭设置弹窗
+            document.getElementById('export-txt').addEventListener('click', function() {
+                exportTasksToTxt();
+                settingsModal.style.display = 'none';
+            });
+            document.getElementById('export-json').addEventListener('click', function() {
+                exportTasksToJson();
+                settingsModal.style.display = 'none';
+            });
+
+            // 导入数据按钮事件
+            document.getElementById('import-button').addEventListener('click', function() {
+                document.getElementById('import-file').click();
+            });
+            document.getElementById('import-file').addEventListener('change', handleImportFile);
+            
+            initAutoResizeTextareas();
+
+        });
+
+        // 文本域高度随内容自适应
+        function autoResizeTextarea(textarea) {
+            textarea.style.height = 'auto';
+            textarea.style.height = (textarea.scrollHeight + 2) + 'px';
+        }
+        
+        function resizeTaskTextareas() {
+            autoResizeTextarea(document.getElementById('main-content'));
+            autoResizeTextarea(document.getElementById('remark'));
+        }
+        
+        function initAutoResizeTextareas() {
+            ['main-content', 'remark'].forEach(id => {
+                const el = document.getElementById(id);
+                el.addEventListener('input', () => autoResizeTextarea(el));
+            });
+        }
+
+        // 打开添加任务弹窗
+        function openAddModal() {
+            editTaskId = null;
+            document.getElementById('modal-title').textContent = '添加新任务';
+            document.getElementById('task-form').reset();
+            document.getElementById('start-date').valueAsDate = new Date();
+            document.getElementById('submit-btn').textContent = '保存';
+            modal.style.display = 'flex';
+            resizeTaskTextareas();
+        }
+
+        // 关闭弹窗
+        function closeModal() {
+            modal.style.display = 'none';
+            document.getElementById('task-form').reset();
+        }
+
+        // 去掉行首编号和首尾空白，用于判断是否同一行内容
+        function normalizeContentLine(line) {
+            return String(line || '').replace(/^\s*\d+\s*[、.．)]\s*/, '').trim();
+        }
+
+        // 按行文本重新映射勾选状态：内容被增删/改写后，仍保留能对应上的已完成项
+        function remapCompletedItems(originalTask, newContent) {
+            const oldLines = String(originalTask.mainContent || '').split(/\r?\n/);
+            const checkedLines = new Set(
+                (Array.isArray(originalTask.completedItems) ? originalTask.completedItems : [])
+                    .map(index => normalizeContentLine(oldLines[index]))
+                    .filter(Boolean)
+            );
+            const newLines = String(newContent || '').split(/\r?\n/);
+            const result = [];
+            newLines.forEach((line, index) => {
+                const text = normalizeContentLine(line);
+                if (text && checkedLines.has(text)) result.push(index);
+            });
+            return result;
+        }
+
+        // 处理表单提交
+        async function handleFormSubmit(e) {
+            e.preventDefault();
+            
+            const taskData = {
+                projectName: document.getElementById('project-name').value,
+                mainContent: document.getElementById('main-content').value,
+                status: document.getElementById('status').value,
+                startDate: document.getElementById('start-date').value,
+                endDate: document.getElementById('end-date').value,
+                responsiblePerson: document.getElementById('responsible-person').value,
+                remark: document.getElementById('remark').value
+            };
+            
+            // 编辑主要工作内容后，按行文本重新映射勾选状态，避免原勾选被清空
+            if (editTaskId) {
+                const originalTask = tasks.find(t => t.id === editTaskId);
+                if (originalTask && originalTask.mainContent !== taskData.mainContent) {
+                    taskData.completedItems = remapCompletedItems(originalTask, taskData.mainContent);
+                }
+            }
+            
+            try {
+                // 保存到API
+                await saveTaskToAPI(taskData);
+                
+                // 重新获取任务列表
+                await fetchTasks();
+                
+                // 重新渲染任务列表
+                sortAndRenderTasks();
+                updateStats();
+                
+                // 关闭弹窗
+                closeModal();
+            } catch (error) {
+                console.error('保存任务失败:', error);
+                alert('保存任务失败，请重试');
+            }
+        }
+
+        // 排序并渲染任务列表
+        function sortAndRenderTasks(filteredTasks = null) {
+            const tasksToRender = filteredTasks || [...tasks];
+            
+            // 根据当前排序方式排序
+            sortTasks(tasksToRender, currentSort);
+            
+            // 渲染排序后的任务
+            renderTasks(tasksToRender);
+            
+            // 更新表头排序指示器
+            updateSortIndicators();
+        }
+
+        // 排序任务
+        function sortTasks(tasksArray, sortType) {
+            switch(sortType) {
+                case 'date-desc':
+                    tasksArray.sort((a, b) => new Date(b.startDate) - new Date(a.startDate));
+                    break;
+                case 'date-asc':
+                    tasksArray.sort((a, b) => new Date(a.startDate) - new Date(b.startDate));
+                    break;
+                case 'project':
+                    tasksArray.sort((a, b) => a.projectName.localeCompare(b.projectName, 'zh-CN'));
+                    break;
+                case 'status-asc':
+                case 'status-desc': {
+                    // 状态排序：未开始 → 进行中 → 已完成，同状态内按开始时间降序
+                    const statusOrder = { 'not-started': 0, 'in-progress': 1, 'completed': 2 };
+                    const direction = sortType === 'status-desc' ? -1 : 1;
+                    tasksArray.sort((a, b) => {
+                        const statusDiff = (statusOrder[getTaskStatus(a)] ?? 3) - (statusOrder[getTaskStatus(b)] ?? 3);
+                        if (statusDiff !== 0) {
+                            return statusDiff * direction;
+                        }
+                        return new Date(b.startDate) - new Date(a.startDate);
+                    });
+                    break;
+                }
+                
+                case 'responsible':
+                    tasksArray.sort((a, b) => a.responsiblePerson.localeCompare(b.responsiblePerson, 'zh-CN'));
+                    break;
+                default:
+                    // 默认按日期降序
+                    tasksArray.sort((a, b) => new Date(b.startDate) - new Date(a.startDate));
+            }
+        }
+
+        // 按列排序
+        function sortByColumn(column) {
+            // 获取当前列排序状态
+            const th = document.querySelector(`th[data-sort="${column}"]`);
+            const isAsc = th.classList.contains('sort-asc');
+            const isDesc = th.classList.contains('sort-desc');
+            
+            // 重置所有排序指示器
+            document.querySelectorAll('.tasks-table th').forEach(th => {
+                th.classList.remove('sort-asc', 'sort-desc');
+            });
+            
+            // 设置新的排序方式
+            let sortType;
+            
+            if (column === 'date') {
+                // 日期列特殊处理：点击切换升序/降序
+                if (isDesc) {
+                    sortType = 'date-asc';
+                    th.classList.add('sort-asc');
+                } else {
+                    sortType = 'date-desc';
+                    th.classList.add('sort-desc');
+                }
+            } else {
+                // 其他列：第一次点击升序，第二次点击降序
+                if (!isAsc && !isDesc) {
+                    sortType = `${column}-asc`;
+                    th.classList.add('sort-asc');
+                } else if (isAsc) {
+                    sortType = `${column}-desc`;
+                    th.classList.add('sort-desc');
+                } else {
+                    // 已经是降序，点击恢复默认排序（按日期降序）
+                    sortType = 'date-desc';
+                    document.querySelector('th[data-sort="date"]').classList.add('sort-desc');
+                }
+            }
+            
+            currentSort = sortType;
+            sortAndRenderTasks();
+        }
+
+        // 更新排序指示器
+        function updateSortIndicators() {
+            // 重置所有排序指示器
+            document.querySelectorAll('.tasks-table th').forEach(th => {
+                th.classList.remove('sort-asc', 'sort-desc');
+            });
+            
+            // 根据当前排序方式设置指示器
+            const [field, order] = currentSort.split('-');
+            const th = document.querySelector(`th[data-sort="${field}"]`);
+            if (th) {
+                th.classList.add(order === 'asc' ? 'sort-asc' : 'sort-desc');
+            }
+        }
+
+        // 计算任务的显示状态：主要工作内容中的所有任务都勾选后才算已完成
+        function getTaskStatus(task) {
+            const lines = String(task.mainContent || '').split(/\r?\n/);
+            const completedItems = Array.isArray(task.completedItems) ? task.completedItems : [];
+            let total = 0;
+            let done = 0;
+            lines.forEach((line, index) => {
+                if (!line.trim()) return;
+                total++;
+                if (completedItems.includes(index)) done++;
+            });
+            // 没有可勾选的任务时沿用原状态
+            if (total === 0) return task.status;
+            if (done === total) return 'completed';
+            if (done > 0) return 'in-progress';
+            // 一个都没勾选即为未开始
+            return 'not-started';
+        }
+
+        // 计算任务倒计时文本，已完成的任务不显示倒计时
+        function getCountdownText(task, displayStatus) {
+            if (displayStatus === 'completed') return '任务已完成';
+            if (!task.endDate) return '无截止日期';
+            const timeDiff = new Date(task.endDate) - new Date();
+            if (timeDiff > 0) {
+                const days = Math.floor(timeDiff / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((timeDiff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                if (days > 0) return `剩余 ${days}天 ${hours}小时`;
+                if (hours > 0) return `剩余 ${hours}小时`;
+                return '即将到期';
+            }
+            const days = Math.floor(Math.abs(timeDiff) / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((Math.abs(timeDiff) % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            if (days > 0) return `已逾期 ${days}天 ${hours}小时`;
+            return '已逾期';
+        }
+
+        // 转义文本内容，避免内容中的特殊字符破坏列表结构
+        function escapeHtml(text) {
+            return String(text)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        // 渲染任务列表（表格形式）
+        function renderTasks(tasksToRender = null) {
+            const tasksToDisplay = tasksToRender || tasks;
+            const tasksTableBody = document.getElementById('tasks-table-body');
+            const emptyState = document.getElementById('empty-state');
+            
+            if (tasksToDisplay.length === 0) {
+                tasksTableBody.innerHTML = '';
+                emptyState.style.display = 'block';
+                return;
+            } else {
+                emptyState.style.display = 'none';
+            }
+            
+            tasksTableBody.innerHTML = '';
+            
+            tasksToDisplay.forEach(task => {
+                const taskRow = document.createElement('tr');
+                
+                // 状态文本映射
+                const statusText = {
+                    'not-started': '未开始',
+                    'in-progress': '进行中',
+                    'completed': '已完成'
+                };
+                
+                // 状态类映射
+                const statusClass = {
+                    'not-started': 'status-not-started',
+                    'in-progress': 'status-in-progress',
+                    'completed': 'status-completed'
+                };
+                
+                // 显示状态由主要工作内容中任务的勾选情况决定
+                const displayStatus = getTaskStatus(task);
+                
+                // 格式化日期
+                const formattedDate = new Date(task.startDate).toLocaleDateString('zh-CN', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric'
+                });
+                
+                // 计算距今多少天：按本地日历日计算，避免时分秒导致多算一天
+                const now = new Date();
+                const todayDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+                let startDay = null;
+                const dateParts = String(task.startDate || '').match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+                if (dateParts) {
+                    startDay = new Date(Number(dateParts[1]), Number(dateParts[2]) - 1, Number(dateParts[3]));
+                } else {
+                    const parsed = new Date(task.startDate);
+                    if (!isNaN(parsed)) startDay = new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate());
+                }
+                const diffDays = startDay ? Math.round(Math.abs(todayDay - startDay) / (1000 * 60 * 60 * 24)) : 0;
+                let daysAgoText = '';
+                
+                if (diffDays === 0) {
+                    daysAgoText = '今天';
+                } else if (diffDays === 1) {
+                    daysAgoText = '昨天';
+                } else if (diffDays < 30) {
+                    daysAgoText = `${diffDays}天前`;
+                } else if (diffDays < 365) {
+                    const diffMonths = Math.floor(diffDays / 30);
+                    daysAgoText = `${diffMonths}个月前`;
+                } else {
+                    const diffYears = Math.floor(diffDays / 365);
+                    daysAgoText = `${diffYears}年前`;
+                }
+                
+                // 计算倒计时（剩余时间）
+                const countdownText = getCountdownText(task, displayStatus);
+                
+                // 主要工作内容按行拆分为多条任务（未勾选在前，已勾选在后）
+                const contentHtml = buildContentHtml(task);
+                
+                // 逾期倒计时使用警示样式
+                const countdownClass = countdownText.startsWith('已逾期') ? 'countdown overdue' : 'countdown';
+                
+                taskRow.innerHTML = `
+                    <td>
+                        <div class="project-name">${task.projectName}</div>
+                        ${task.remark ? `<div class="remark-text" style="color: #7f8c8d; font-size: 0.9rem; margin-top: 5px;">${task.remark}</div>` : ''}
+                    </td>
+                    <td>
+                        <div class="main-content-preview">${contentHtml}</div>
+                    </td>
+                    <td>
+                        <div class="status-cell">
+                            <div class="status-icon ${statusClass[displayStatus]}" onclick="toggleTaskStatus('${task.id}')" title="${statusText[displayStatus]}"></div>
+                            <span class="status-text">${statusText[displayStatus]}</span>
+                        </div>
+                    </td>
+                    <td class="date-display">
+                        <div class="date">${formattedDate}</div>
+                        <div class="days-ago">${daysAgoText}</div>
+                        <div class="${countdownClass}">${countdownText}</div>
+                    </td>
+                    <td class="person-info">${task.responsiblePerson}</td>
+                    <td>
+                        <div class="task-actions">
+                            <button class="btn btn-edit" onclick="editTask('${task.id}')" title="编辑">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-delete" onclick="deleteTask('${task.id}')" title="删除">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                
+                tasksTableBody.appendChild(taskRow);
+            });
+        }
+
+        // 编辑任务
+        function editTask(id) {
+            const task = tasks.find(task => task.id === id);
+            if (!task) return;
+            
+            editTaskId = id;
+            
+            // 填充表单
+            document.getElementById('modal-title').textContent = '编辑任务';
+            document.getElementById('task-id').value = task.id;
+            document.getElementById('project-name').value = task.projectName;
+            document.getElementById('main-content').value = task.mainContent;
+            document.getElementById('status').value = task.status;
+            document.getElementById('start-date').value = task.startDate;
+            document.getElementById('end-date').value = task.endDate || '';
+            document.getElementById('responsible-person').value = task.responsiblePerson;
+            document.getElementById('remark').value = task.remark;
+            document.getElementById('submit-btn').textContent = '更新';
+            
+            // 打开弹窗
+            modal.style.display = 'flex';
+            resizeTaskTextareas();
+        }
+
+        // 删除任务
+        async function deleteTask(id) {
+            if (confirm('确定要删除这个任务吗？')) {
+                try {
+                    await deleteTaskFromAPI(id);
+                    tasks = tasks.filter(task => task.id !== id);
+                    sortAndRenderTasks();
+                    updateStats();
+                    
+                    // 如果正在编辑被删除的任务，则关闭弹窗
+                    if (editTaskId === id) {
+                        closeModal();
+                        editTaskId = null;
+                    }
+                } catch (error) {
+                    console.error('删除任务失败:', error);
+                    alert('删除任务失败，请重试');
+                }
+            }
+        }
+        
+        // 切换任务状态
+        async function toggleTaskStatus(id) {
+            try {
+                await toggleTaskStatusOnAPI(id);
+                await fetchTasks();
+                sortAndRenderTasks();
+                updateStats();
+            } catch (error) {
+                console.error('切换任务状态失败:', error);
+                alert('切换任务状态失败，请重试');
+            }
+        }
+
+        // 根据任务数据生成子项HTML（未勾选在前，已勾选在后）
+        function buildContentHtml(task) {
+            const contentLines = String(task.mainContent || '').split(/\r?\n/);
+            const completedItems = Array.isArray(task.completedItems) ? task.completedItems : [];
+            const unfinished = [];
+            const finished = [];
+            contentLines.forEach((line, index) => {
+                if (!line.trim()) return;
+                const isDone = completedItems.includes(index);
+                (isDone ? finished : unfinished).push({ line, index });
+            });
+            return [...unfinished, ...finished].map(({ line, index }) => {
+                const isDone = completedItems.includes(index);
+                return `<label class="task-item${isDone ? ' completed' : ''}"><input type="checkbox" class="task-item-checkbox"${isDone ? ' checked' : ''} onchange="toggleContentItem(this, '${task.id}', ${index})"><span class="task-item-text">${escapeHtml(line)}</span></label>`;
+            }).join('');
+        }
+
+        // 切换主要工作内容中单条任务的完成状态
+        async function toggleContentItem(checkbox, taskId, lineIndex) {
+            const isChecked = checkbox.checked;
+            const task = tasks.find(t => t.id === taskId);
+            if (!task) return;
+            
+            const completedItems = new Set(Array.isArray(task.completedItems) ? task.completedItems : []);
+            if (isChecked) {
+                completedItems.add(lineIndex);
+            } else {
+                completedItems.delete(lineIndex);
+            }
+            task.completedItems = Array.from(completedItems).sort((a, b) => a - b);
+            
+            // 根据勾选情况同步完成情况，并更新状态图标颜色
+            const nextStatus = getTaskStatus(task);
+            task.status = nextStatus;
+            updateStatusCell(task, nextStatus);
+            // 实时重新排序当前行的子项（未勾选在前，已勾选在后）
+            const row = checkbox.closest('tr');
+            if (row) {
+                const preview = row.querySelector('.main-content-preview');
+                if (preview) preview.innerHTML = buildContentHtml(task);
+            }
+            
+            try {
+                const response = await fetch(`${API_URL}/${taskId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ completedItems: task.completedItems, status: task.status })
+                });
+                if (!response.ok) throw new Error('保存失败');
+                updateStats();
+            } catch (error) {
+                console.error('保存任务完成状态失败:', error);
+                // 保存失败时回滚界面与本地数据
+                if (isChecked) {
+                    completedItems.delete(lineIndex);
+                } else {
+                    completedItems.add(lineIndex);
+                }
+                task.completedItems = Array.from(completedItems).sort((a, b) => a - b);
+                task.status = getTaskStatus(task);
+                updateStatusCell(task, task.status);
+                // 回滚子项排序
+                if (row) {
+                    const preview = row.querySelector('.main-content-preview');
+                    if (preview) preview.innerHTML = buildContentHtml(task);
+                }
+                updateStats();
+                alert('保存任务完成状态失败，请重试');
+            }
+        }
+
+        // 刷新列表中某条任务的状态图标、状态文字与倒计时
+        function updateStatusCell(task, status) {
+            const statusTextMap = {
+                'not-started': '未开始',
+                'in-progress': '进行中',
+                'completed': '已完成'
+            };
+            const statusClassMap = {
+                'not-started': 'status-not-started',
+                'in-progress': 'status-in-progress',
+                'completed': 'status-completed'
+            };
+            const checkbox = document.querySelector(`.task-item-checkbox[onchange*="'${task.id}'"]`);
+            const row = checkbox ? checkbox.closest('tr') : null;
+            if (!row) return;
+            const icon = row.querySelector('.status-icon');
+            if (icon) {
+                icon.className = 'status-icon ' + statusClassMap[status];
+                icon.title = statusTextMap[status];
+            }
+            const text = row.querySelector('.status-text');
+            if (text) text.textContent = statusTextMap[status];
+            const countdown = row.querySelector('.countdown');
+            if (countdown) {
+                const countdownText = getCountdownText(task, status);
+                countdown.textContent = countdownText;
+                countdown.className = countdownText.startsWith('已逾期') ? 'countdown overdue' : 'countdown';
+            }
+        }
+
+        // 筛选任务
+        function filterTasks() {
+            const statusFilter = document.getElementById('filter-status').value;
+            const projectFilter = document.getElementById('filter-project').value.toLowerCase();
+            const personFilter = document.getElementById('filter-person').value.toLowerCase();
+            
+            let filteredTasks = tasks;
+            
+            // 按状态筛选
+            if (statusFilter !== 'all') {
+                filteredTasks = filteredTasks.filter(task => getTaskStatus(task) === statusFilter);
+            }
+            
+            // 按项目名称筛选
+            if (projectFilter) {
+                filteredTasks = filteredTasks.filter(task => 
+                    task.projectName.toLowerCase().includes(projectFilter)
+                );
+            }
+            
+            // 按负责人筛选
+            if (personFilter) {
+                filteredTasks = filteredTasks.filter(task => 
+                    task.responsiblePerson.toLowerCase().includes(personFilter)
+                );
+            }
+            
+            // 排序并渲染筛选后的任务
+            const sortedFilteredTasks = [...filteredTasks];
+            sortTasks(sortedFilteredTasks, currentSort);
+            renderTasks(sortedFilteredTasks);
+        }
+
+        // 快速筛选（点击统计卡片触发）
+        function quickFilterByStatus(status) {
+            document.getElementById('filter-status').value = status;
+            filterTasks();
+            syncStatBoxActive(status);
+        }
+        
+        // 同步统计卡片的选中高亮状态
+        function syncStatBoxActive(status) {
+            document.querySelectorAll('.stat-box').forEach(box => box.classList.remove('active'));
+            if (status === 'all') {
+                document.querySelector('.stat-box.stat-total').classList.add('active');
+            } else {
+                document.querySelector(`.stat-box.status-${status}`).classList.add('active');
+            }
+        }
+        
+        // 更新统计信息
+        function updateStats() {
+            const notStartedCount = tasks.filter(task => getTaskStatus(task) === 'not-started').length;
+            const inProgressCount = tasks.filter(task => getTaskStatus(task) === 'in-progress').length;
+            const completedCount = tasks.filter(task => getTaskStatus(task) === 'completed').length;
+            
+            document.getElementById('total-count').textContent = tasks.length;
+            document.getElementById('not-started-count').textContent = notStartedCount;
+            document.getElementById('in-progress-count').textContent = inProgressCount;
+            document.getElementById('completed-count').textContent = completedCount;
+        }
+
+        // ─── AI 导入核心函数 ───
+
+        // 全局临时存储 AI 解析结果（可编辑）
+        let aiParsedTasks = [];
+        let aiImageDataUrl = null;
+
+        function switchAIStep(step) {
+            ['input', 'loading', 'preview'].forEach(s => {
+                document.getElementById('ai-step-' + s).classList.toggle('hidden', s !== step);
+            });
+            if (step === 'input') aiParsedTasks = [];
+            if (step !== 'input') clearAIError();
+        }
+
+        // AI 弹窗内联错误提示（替代 alert）
+        function showAIError(msg) {
+            const bar = document.getElementById('ai-error-bar');
+            const text = document.getElementById('ai-error-text');
+            text.textContent = msg;
+            bar.classList.remove('hidden');
+            // 3秒后自动收起
+            clearAIError._timer && clearTimeout(clearAIError._timer);
+            clearAIError._timer = setTimeout(clearAIError, 4000);
+        }
+        function clearAIError() {
+            document.getElementById('ai-error-bar').classList.add('hidden');
+        }
+
+        function resetAIForm() {
+            // 切回文本 tab 并清空
+            document.querySelectorAll('.ai-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === 'text'));
+            document.querySelectorAll('.ai-tab-panel').forEach(p => {
+                p.classList.toggle('hidden', p.dataset.panel !== 'text');
+            });
+            document.getElementById('ai-input-text').value = '';
+            document.getElementById('ai-image-extra').value = '';
+            resetAIImage();
+            document.getElementById('ai-input-hint').querySelector('span').textContent =
+                '提示：粘贴整段文字，AI 会自动解析项目、任务、日期、负责人';
+        }
+
+        function resetAIImage() {
+            aiImageDataUrl = null;
+            const empty = document.getElementById('ai-image-empty');
+            const preview = document.getElementById('ai-image-preview');
+            document.getElementById('ai-file-camera').value = '';
+            document.getElementById('ai-file-gallery').value = '';
+            empty.classList.remove('hidden');
+            preview.classList.add('hidden');
+        }
+
+        async function handleAIImageFile(file) {
+            if (!file) return;
+            if (!file.type.startsWith('image/')) {
+                showAIError('请选择图片文件'); return;
+            }
+            try {
+                document.querySelector('#ai-image-drop').classList.add('drag-over');
+                const compressed = await compressImage(file, 1600, 1.0); // 最长边 1600px, JPEG 质量 1.0
+                aiImageDataUrl = compressed;
+                // 显示预览
+                document.getElementById('ai-image-preview-img').src = compressed;
+                const kb = Math.round(compressed.length * 0.75 / 1024);
+                document.getElementById('ai-image-meta').textContent =
+                    `${file.name || '图片'} · ${file.type} · ${kb} KB（已压缩）`;
+                document.getElementById('ai-image-empty').classList.add('hidden');
+                document.getElementById('ai-image-preview').classList.remove('hidden');
+            } catch (err) {
+                showAIError('图片处理失败：' + err.message);
+            } finally {
+                document.querySelector('#ai-image-drop').classList.remove('drag-over');
+            }
+        }
+
+        // 图片压缩：返回 data URL
+        function compressImage(file, maxSize, quality) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        let { width, height } = img;
+                        if (width > maxSize || height > maxSize) {
+                            if (width >= height) { height = Math.round(height * maxSize / width); width = maxSize; }
+                            else { width = Math.round(width * maxSize / height); height = maxSize; }
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = width; canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.onerror = reject;
+                    img.src = e.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function handleAIParse() {
+            const activeTab = document.querySelector('.ai-tab.active')?.dataset.tab || 'text';
+
+            if (activeTab === 'image') {
+                if (!aiImageDataUrl) { showAIError('请先拍照或选择一张图片'); return; }
+                const extra = document.getElementById('ai-image-extra').value.trim();
+
+                switchAIStep('loading');
+                const spinnerText = document.querySelector('.spinner-text');
+                try {
+                    // 阶段 1：OCR 识别图片文字
+                    if (spinnerText) spinnerText.textContent = 'OCR 识别中（0%）...';
+                    const ocrResult = await Tesseract.recognize(
+                        aiImageDataUrl,
+                        'chi_sim+eng',
+                        {
+                            logger: (m) => {
+                                if (m.status === 'recognizing text' && spinnerText) {
+                                    spinnerText.textContent = `OCR 识别中（${Math.round(m.progress * 100)}%）...`;
+                                }
+                            }
+                        }
+                    );
+                    const ocrText = (ocrResult?.data?.text || '').trim();
+                    if (!ocrText || ocrText.length < 3) {
+                        switchAIStep('input');
+                        showAIError('图片未能识别出有效文字，请换一张更清晰的图片或改用文本粘贴');
+                        return;
+                    }
+
+                    // 阶段 2：交给 AI 解析任务结构
+                    if (spinnerText) spinnerText.textContent = `已识别 ${ocrText.length} 字，AI 解析中...`;
+                    const combinedText = extra ? `${extra}\n\n【图片识别文字】\n${ocrText}` : ocrText;
+                    const resp = await fetch('/api/ai/parse', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ text: combinedText })
+                    });
+                    const data = await resp.json();
+                    if (!resp.ok) throw new Error(data.message || 'AI 解析失败');
+
+                    aiParsedTasks = (data.tasks || []).map(t => ({ ...t, _selected: true }));
+                    if (aiParsedTasks.length === 0) {
+                        // OCR 有字但没解析出任务，提示用户
+                        switchAIStep('input');
+                        const useIt = confirm(`图片识别出 ${ocrText.length} 字，但 AI 没解析出任务。\n\n是否查看识别原文？`);
+                        if (useIt) {
+                            document.getElementById('ai-input-text').value = combinedText;
+                            // 切回文本 tab
+                            document.querySelectorAll('.ai-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === 'text'));
+                            document.querySelectorAll('.ai-tab-panel').forEach(p => p.classList.toggle('hidden', p.dataset.panel !== 'text'));
+                        }
+                        return;
+                    }
+                    switchAIStep('preview');
+                    renderAIPreview();
+                } catch (err) {
+                    switchAIStep('input');
+                    showAIError('图片解析失败：' + err.message);
+                } finally {
+                    if (spinnerText) spinnerText.textContent = 'AI 正在解析中...';
+                }
+            } else {
+                const text = document.getElementById('ai-input-text').value.trim();
+                if (!text) { showAIError('请输入要解析的文本'); return; }
+
+                switchAIStep('loading');
+                try {
+                    const resp = await fetch('/api/ai/parse', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ text })
+                    });
+                    const data = await resp.json();
+                    if (!resp.ok) throw new Error(data.message || '解析失败');
+
+                    aiParsedTasks = (data.tasks || []).map(t => ({ ...t, _selected: true }));
+                    switchAIStep('preview');
+                    renderAIPreview();
+                } catch (err) {
+                    switchAIStep('input');
+                    showAIError('AI 解析失败：' + err.message);
+                }
+            }
+        }
+
+        function renderAIPreview() {
+            const list = document.getElementById('ai-preview-list');
+            document.getElementById('ai-count-badge').textContent = aiParsedTasks.filter(t => t._selected).length;
+
+            if (aiParsedTasks.length === 0) {
+                list.innerHTML = '<div class="ai-empty-tip">AI 未解析出任何任务，请检查输入文本或返回修改后重试。</div>';
+                document.getElementById('ai-import-confirm').disabled = true;
+                return;
+            }
+            document.getElementById('ai-import-confirm').disabled = false;
+
+            list.innerHTML = aiParsedTasks.map((t, i) => `
+                <div class="ai-preview-item ${t._selected ? 'selected' : ''}" data-idx="${i}">
+                    <div class="ai-preview-item-header" onclick="toggleAISelect(${i})">
+                        <div class="ai-preview-check"></div>
+                        <span class="ai-preview-index">#${i + 1}</span>
+                        <span class="ai-preview-name">${escapeHtml(t.projectName || '(无项目名)')}</span>
+                    </div>
+                    <div class="ai-preview-item-body" onclick="event.stopPropagation()">
+                        <div class="ai-field-row">
+                            <label class="ai-field-label">项目名</label>
+                            <input type="text" class="ai-field-input" value="${escapeHtml(t.projectName)}" onchange="updateAIField(${i}, 'projectName', this.value)">
+                        </div>
+                        <div class="ai-field-row">
+                            <label class="ai-field-label">主任务</label>
+                            <textarea class="ai-field-input" rows="2" onchange="updateAIField(${i}, 'mainContent', this.value)">${escapeHtml(t.mainContent)}</textarea>
+                        </div>
+                        <div class="ai-field-row">
+                            <label class="ai-field-label">开始日期</label>
+                            <input type="date" class="ai-field-input" value="${t.startDate || ''}" onchange="updateAIField(${i}, 'startDate', this.value)">
+                        </div>
+                        <div class="ai-field-row">
+                            <label class="ai-field-label">结束日期</label>
+                            <input type="date" class="ai-field-input" value="${t.endDate || ''}" onchange="updateAIField(${i}, 'endDate', this.value)">
+                        </div>
+                        <div class="ai-field-row">
+                            <label class="ai-field-label">负责人</label>
+                            <input type="text" class="ai-field-input" value="${escapeHtml(t.responsiblePerson)}" onchange="updateAIField(${i}, 'responsiblePerson', this.value)">
+                        </div>
+                        <div class="ai-field-row">
+                            <label class="ai-field-label">备注</label>
+                            <input type="text" class="ai-field-input" value="${escapeHtml(t.remark)}" onchange="updateAIField(${i}, 'remark', this.value)">
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleAISelect(idx) {
+            aiParsedTasks[idx]._selected = !aiParsedTasks[idx]._selected;
+            renderAIPreview();
+        }
+
+        function updateAIField(idx, field, val) {
+            aiParsedTasks[idx][field] = val;
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            const d = document.createElement('div');
+            d.textContent = str;
+            return d.innerHTML;
+        }
+
+        async function handleAIImport() {
+            const toImport = aiParsedTasks.filter(t => t._selected);
+            if (toImport.length === 0) { alert('请至少选择一条任务'); return; }
+
+            try {
+                const resp = await fetch('/api/ai/import', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        tasks: toImport.map(t => ({
+                            projectName: t.projectName,
+                            mainContent: t.mainContent,
+                            startDate: t.startDate,
+                            endDate: t.endDate,
+                            responsiblePerson: t.responsiblePerson,
+                            remark: t.remark,
+                            status: 'not-started',
+                            completedItems: []
+                        }))
+                    })
+                });
+                const data = await resp.json();
+                if (!resp.ok) throw new Error(data.message || '导入失败');
+
+                alert(`✅ 成功导入 ${data.count} 条任务！`);
+                document.getElementById('ai-modal').style.display = 'none';
+                document.getElementById('ai-input-text').value = '';
+                // 重新加载任务列表
+                await fetchTasks();
+                sortAndRenderTasks();
+                updateStats();
+            } catch (err) {
+                alert('导入失败：' + err.message);
+            }
+        }
+
+        async function loadAIConfig() {
+            try {
+                const resp = await fetch('/api/config');
+                const data = await resp.json();
+                const apiKey = document.getElementById('ai-api-key');
+                const apiBase = document.getElementById('ai-api-base');
+                const status = document.getElementById('ai-config-status');
+                const badge = document.getElementById('ai-brand-badge');
+                if (apiKey) apiKey.value = '';
+                if (apiBase) apiBase.value = data.ai?.apiBaseUrl || 'https://api.deepseek.com/v1';
+                if (data.ai?.apiKeyConfigured) {
+                    if (status) { status.textContent = '✓ 已配置，可直接使用 AI 导入功能'; status.className = 'ai-config-status ok'; }
+                    if (badge) { badge.textContent = '已配置'; badge.className = 'ai-brand-badge ok'; }
+                } else {
+                    if (status) { status.textContent = '⚠ 请填写 API Key 后保存，Key 仅存储于本地服务器 data/config.json'; status.className = 'ai-config-status err'; }
+                    if (badge) { badge.textContent = '未配置'; badge.className = 'ai-brand-badge'; }
+                }
+            } catch (err) {
+                const status = document.getElementById('ai-config-status');
+                if (status) { status.textContent = '加载配置失败：' + err.message; status.className = 'ai-config-status err'; }
+            }
+        }
+
+        async function saveAIConfig() {
+            const apiKeyEl = document.getElementById('ai-api-key');
+            const apiBaseEl = document.getElementById('ai-api-base');
+            const apiKey = apiKeyEl.value.trim();
+            const apiBase = apiBaseEl.value.trim();
+            if (!apiKey) { alert('请填写 API Key'); return; }
+
+            const status = document.getElementById('ai-config-status');
+            const badge = document.getElementById('ai-brand-badge');
+            if (status) { status.textContent = '保存中...'; status.className = 'ai-config-status'; }
+
+            try {
+                const resp = await fetch('/api/config', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        ai: {
+                            apiKey,
+                            apiBaseUrl: apiBase || 'https://api.deepseek.com/v1',
+                            model: 'deepseek-chat',
+                            provider: 'deepseek'
+                        }
+                    })
+                });
+                const data = await resp.json();
+                if (!resp.ok) throw new Error(data.message || '保存失败');
+
+                if (status) { status.textContent = '✓ 配置已保存，可以开始使用 AI 导入功能！'; status.className = 'ai-config-status ok'; }
+                if (badge) { badge.textContent = '已配置'; badge.className = 'ai-brand-badge ok'; }
+                if (apiKeyEl) apiKeyEl.value = '';
+            } catch (err) {
+                if (status) { status.textContent = '保存失败：' + err.message; status.className = 'ai-config-status err'; }
+            }
+        }
+
+        // 导出任务数据为TXT格式
+        function exportTasksToTxt() {
+            if (tasks.length === 0) {
+                alert('没有任务数据可导出！');
+                return;
+            }
+
+            // 状态文本映射
+            const statusText = {
+                'not-started': '未开始',
+                'in-progress': '进行中',
+                'completed': '已完成'
+            };
+
+            // 构建TXT内容
+            let txtContent = '任务管理系统 - 数据导出\n';
+            txtContent += '='.repeat(80) + '\n';
+            txtContent += '导出时间: ' + new Date().toLocaleString('zh-CN') + '\n';
+            txtContent += '任务总数: ' + tasks.length + '\n';
+            txtContent += '='.repeat(80) + '\n\n';
+
+            // 遍历任务数据
+            tasks.forEach((task, index) => {
+                const completedItems = Array.isArray(task.completedItems) ? task.completedItems : [];
+                txtContent += `任务 ${index + 1}:\n`;
+                txtContent += `- 项目名称: ${task.projectName}\n`;
+                txtContent += `- 主要工作内容: ${task.mainContent}\n`;
+                // 勾选状态以「主要工作内容」的行序号（从 0 开始）记录，导入时按此还原
+                txtContent += `- 已完成项: ${completedItems.join(',')}\n`;
+                txtContent += `- 完成情况: ${statusText[task.status] || task.status}\n`;
+                txtContent += `- 开始时间: ${task.startDate}\n`;
+                if (task.endDate) {
+                    txtContent += `- 截止时间: ${task.endDate}\n`;
+                }
+                txtContent += `- 负责人: ${task.responsiblePerson}\n`;
+                if (task.remark) {
+                    txtContent += `- 备注: ${task.remark}\n`;
+                }
+                txtContent += '='.repeat(80) + '\n';
+            });
+
+            // 创建Blob对象并下载
+            const blob = new Blob([txtContent], { type: 'text/plain;charset=utf-8' });
+            downloadBlob(blob, `任务数据导出_${new Date().toISOString().slice(0, 10)}.txt`);
+        }
+
+        // 导出任务数据为JSON格式（与导入解析格式保持一致）
+        function exportTasksToJson() {
+            if (tasks.length === 0) {
+                alert('没有任务数据可导出！');
+                return;
+            }
+
+            const data = tasks.map(task => ({
+                projectName: task.projectName || '',
+                mainContent: task.mainContent || '',
+                startDate: task.startDate || '',
+                endDate: task.endDate || '',
+                responsiblePerson: task.responsiblePerson || '',
+                remark: task.remark || '',
+                status: task.status || 'not-started',
+                completedItems: Array.isArray(task.completedItems) ? task.completedItems : []
+            }));
+
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json;charset=utf-8' });
+            downloadBlob(blob, `任务数据导出_${new Date().toISOString().slice(0, 10)}.json`);
+        }
+
+        // 触发浏览器下载
+        function downloadBlob(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // 处理导入文件
+        async function handleImportFile(event) {
+            const file = event.target.files[0];
+            // 清空选择，保证同一文件可重复导入
+            event.target.value = '';
+            if (!file) return;
+
+            let importedTasks = [];
+            try {
+                const text = await file.text();
+                importedTasks = parseImportContent(text);
+            } catch (error) {
+                console.error('解析导入文件失败:', error);
+                alert('导入失败：文件格式不正确或无法读取！');
+                return;
+            }
+
+            if (importedTasks.length === 0) {
+                alert('未解析到有效的任务数据，请检查文件格式！');
+                return;
+            }
+
+            if (!confirm(`解析到 ${importedTasks.length} 条任务，确认导入吗？`)) {
+                return;
+            }
+
+            let successCount = 0;
+            for (const taskData of importedTasks) {
+                try {
+                    const response = await fetch(API_URL, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(taskData)
+                    });
+                    if (response.ok) {
+                        successCount++;
+                    }
+                } catch (error) {
+                    console.error('导入任务失败:', error);
+                }
+            }
+
+            // 刷新任务列表和统计
+            await fetchTasks();
+            sortAndRenderTasks();
+            updateStats();
+
+            alert(`导入完成：成功 ${successCount} 条，失败 ${importedTasks.length - successCount} 条`);
+        }
+
+        // 解析导入内容，支持导出的TXT格式和JSON格式
+        function parseImportContent(text) {
+            const content = text.trim();
+            if (!content) return [];
+
+            // JSON 格式
+            if (content.startsWith('[') || content.startsWith('{')) {
+                let data = JSON.parse(content);
+                if (!Array.isArray(data)) {
+                    data = Array.isArray(data.tasks) ? data.tasks : [];
+                }
+                return data.map(normalizeImportedTask).filter(isValidImportedTask);
+            }
+
+            // TXT 格式（与导出格式一致）
+            const statusMap = {
+                '未开始': 'not-started',
+                '进行中': 'in-progress',
+                '已完成': 'completed'
+            };
+            const fieldMap = {
+                '项目名称': 'projectName',
+                '主要工作内容': 'mainContent',
+                '已完成项': 'completedItems',
+                '完成情况': 'status',
+                '开始时间': 'startDate',
+                '截止时间': 'endDate',
+                '负责人': 'responsiblePerson',
+                '备注': 'remark'
+            };
+            const result = [];
+            // 按“任务 N:”分块
+            const blocks = content.split(/^任务\s*\d+\s*[:：]\s*$/m);
+
+            blocks.forEach(block => {
+                if (!block.trim()) return;
+                const task = {};
+                // 记录当前字段，用于把多行内容的后续行拼回该字段
+                let currentKey = null;
+                block.split(/\r?\n/).forEach(rawLine => {
+                    const line = rawLine.replace(/\s+$/, '');
+                    // 导出时每个任务后都有一行“====”，属于分隔线，跳过并结束当前字段
+                    if (/^\s*=+\s*$/.test(line)) {
+                        currentKey = null;
+                        return;
+                    }
+                    const match = line.match(/^-\s*([^:：]+)[:：][ \t]?(.*)$/);
+                    const key = match ? fieldMap[match[1].trim()] : null;
+                    if (key) {
+                        currentKey = key;
+                        task[key] = match[2];
+                        return;
+                    }
+                    // 非字段行 → 视为上一字段的续行（多行工作内容的关键）
+                    if (currentKey) {
+                        task[currentKey] += '\n' + line;
+                    }
+                });
+                Object.keys(task).forEach(k => {
+                    task[k] = String(task[k]).trim();
+                });
+                // 「已完成项」是逗号分隔的行序号，转成数字数组
+                if (typeof task.completedItems === 'string') {
+                    task.completedItems = task.completedItems
+                        .split(/[\s,，、]+/)
+                        .filter(Boolean)
+                        .map(Number)
+                        .filter(n => Number.isInteger(n) && n >= 0);
+                }
+                task.status = statusMap[task.status] || task.status;
+                result.push(normalizeImportedTask(task));
+            });
+
+            return result.filter(isValidImportedTask);
+        }
+
+        // 规范化导入的任务字段
+        function normalizeImportedTask(task) {
+            if (!task || typeof task !== 'object') return null;
+            const statusMap = {
+                '未开始': 'not-started',
+                '进行中': 'in-progress',
+                '已完成': 'completed'
+            };
+            const statusText = String(task.status || '').trim();
+            const status = statusMap[statusText] || statusText;
+            const mainContent = String(task.mainContent || '').trim();
+            // 有效行序号（空行不参与勾选）
+            const validIndexes = mainContent
+                .split(/\r?\n/)
+                .map((line, i) => (line.trim() ? i : -1))
+                .filter(i => i >= 0);
+
+            let completedItems;
+            if (Array.isArray(task.completedItems)) {
+                // 只保留真实存在的行序号，避免内容被手工改动后错位
+                completedItems = task.completedItems
+                    .map(Number)
+                    .filter(i => Number.isInteger(i) && validIndexes.includes(i));
+            } else if (status === 'completed') {
+                // 老数据没有勾选记录，标记为已完成的任务视为全部勾选
+                completedItems = validIndexes;
+            } else {
+                completedItems = [];
+            }
+
+            return {
+                projectName: String(task.projectName || '').trim(),
+                mainContent,
+                completedItems,
+                status,
+                startDate: String(task.startDate || '').trim(),
+                endDate: String(task.endDate || '').trim(),
+                responsiblePerson: String(task.responsiblePerson || '').trim(),
+                remark: String(task.remark || '').trim()
+            };
+        }
+
+        // 校验导入的任务数据（必填项与状态）
+        function isValidImportedTask(task) {
+            return !!task &&
+                !!task.projectName &&
+                !!task.mainContent &&
+                !!task.responsiblePerson &&
+                !!task.startDate &&
+                ['not-started', 'in-progress', 'completed'].includes(task.status);
+        }
+
+
+    </script>
+</body>
+</html>
